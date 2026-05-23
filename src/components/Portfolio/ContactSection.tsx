@@ -34,11 +34,11 @@ const ContactSection = () => {
     setIsSubmitting(true);
 
     // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 1500));
 
     toast({
-      title: "Message sent successfully!",
-      description: "Thank you for reaching out. I'll get back to you soon.",
+      title: "Message Transmitted!",
+      description: "Compiler output: SUCCESS. I will get back to you shortly.",
     });
 
     setFormData({ name: '', email: '', subject: '', message: '' });
@@ -71,47 +71,48 @@ const ContactSection = () => {
       icon: Github,
       label: 'GitHub',
       href: 'https://github.com/AryaSingh22',
-      color: 'hover:text-white'
+      color: 'hover:text-amber-500 hover:border-amber-500/40'
     },
     {
       icon: Linkedin,
       label: 'LinkedIn',
       href: 'https://www.linkedin.com/in/arya-singh-322757257/',
-      color: 'hover:text-blue-400'
+      color: 'hover:text-emerald-500 hover:border-emerald-500/40'
     },
     {
       icon: Twitter,
       label: 'Twitter',
       href: 'https://x.com/ARYA_SINGH_BAIS',
-      color: 'hover:text-cyan-400'
+      color: 'hover:text-amber-500 hover:border-amber-500/40'
     }
   ];
 
   return (
-    <section id="contact" className="py-24 bg-gradient-to-b from-background to-muted/20">
+    <section id="contact" className="py-24 bg-neutral-950 border-t border-border relative">
       <div className="container mx-auto px-6">
         <div ref={ref} className="max-w-6xl mx-auto">
+          {/* Header */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-6">
-              Get In Touch
+            <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-6">
+              INITIALIZE <span className="text-forge">CONTACT NODE</span>
             </h2>
-            <div className="w-24 h-1 bg-gradient-metallic mx-auto rounded-full mb-6"></div>
-            <p className="text-foreground/80 text-lg max-w-2xl mx-auto">
-              Interested in blockchain development or smart contract solutions? Let's discuss how we can build the future of Web3 together.
+            <div className="w-24 h-[2px] bg-amber-500 mx-auto rounded-full mb-6"></div>
+            <p className="text-slate-300 text-lg max-w-2xl mx-auto">
+              Ready to construct custom EVM solutions, optimize gas structures, or perform invariant testing audits? Ping my connection node below.
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
+          <div className="grid lg:grid-cols-2 gap-12 items-start text-left">
             {/* Contact Form */}
             <div className={`${inView ? 'animate-slide-up' : 'opacity-0'}`}>
-              <Card className="card-metallic p-8">
-                <h3 className="text-2xl font-semibold text-accent mb-6">Send a Message</h3>
+              <Card className="card-blueprint p-8 bg-neutral-900/30">
+                <h3 className="text-xl font-bold text-white mb-6">Transmit Transaction</h3>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
-                        Full Name
+                      <label htmlFor="name" className="block text-xs font-mono font-bold text-slate-300 mb-2">
+                        NAME
                       </label>
                       <Input
                         id="name"
@@ -119,14 +120,14 @@ const ContactSection = () => {
                         type="text"
                         value={formData.name}
                         onChange={handleInputChange}
-                        className="input-glow"
+                        className="bg-neutral-950 border-border text-slate-300 focus:border-amber-500/40 focus:ring-0 placeholder:text-muted-foreground/50 rounded"
                         placeholder="John Doe"
                         required
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                        Email Address
+                      <label htmlFor="email" className="block text-xs font-mono font-bold text-slate-300 mb-2">
+                        EMAIL
                       </label>
                       <Input
                         id="email"
@@ -134,7 +135,7 @@ const ContactSection = () => {
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="input-glow"
+                        className="bg-neutral-950 border-border text-slate-300 focus:border-amber-500/40 focus:ring-0 placeholder:text-muted-foreground/50 rounded"
                         placeholder="john@example.com"
                         required
                       />
@@ -142,8 +143,8 @@ const ContactSection = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-2">
-                      Subject
+                    <label htmlFor="subject" className="block text-xs font-mono font-bold text-slate-300 mb-2">
+                      SUBJECT
                     </label>
                     <Input
                       id="subject"
@@ -151,42 +152,42 @@ const ContactSection = () => {
                       type="text"
                       value={formData.subject}
                       onChange={handleInputChange}
-                      className="input-glow"
-                      placeholder="Project Collaboration"
+                      className="bg-neutral-950 border-border text-slate-300 focus:border-amber-500/40 focus:ring-0 placeholder:text-muted-foreground/50 rounded"
+                      placeholder="Escrow Gas Optimization Proposal"
                       required
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
-                      Message
+                    <label htmlFor="message" className="block text-xs font-mono font-bold text-slate-300 mb-2">
+                      PAYLOAD MESSAGE
                     </label>
                     <Textarea
                       id="message"
                       name="message"
                       value={formData.message}
                       onChange={handleInputChange}
-                      className="input-glow resize-none"
-                      placeholder="Tell me about your project..."
-                      rows={6}
+                      className="bg-neutral-950 border-border text-slate-300 focus:border-amber-500/40 focus:ring-0 placeholder:text-muted-foreground/50 rounded resize-none"
+                      placeholder="Specify your DApp constraints, contract specifications, or hackathon scope..."
+                      rows={5}
                       required
                     />
                   </div>
 
                   <Button
                     type="submit"
-                    className="w-full btn-metallic hover:shadow-glow"
+                    className="w-full btn-forge shadow-glow-amber font-mono text-xs select-none"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-gunmetal border-t-transparent rounded-full animate-spin mr-2" />
-                        Sending...
+                        <div className="w-3.5 h-3.5 border-2 border-background border-t-transparent rounded-full animate-spin mr-2" />
+                        TRANSMITTING PAYLOAD...
                       </>
                     ) : (
                       <>
-                        <Send className="w-4 h-4 mr-2" />
-                        Send Message
+                        <Send className="w-3.5 h-3.5 mr-2" />
+                        TRANSMIT TRANSACTION
                       </>
                     )}
                   </Button>
@@ -195,28 +196,28 @@ const ContactSection = () => {
             </div>
 
             {/* Contact Info & Social */}
-            <div className={`space-y-8 ${inView ? 'animate-slide-up [animation-delay:0.2s]' : 'opacity-0'}`}>
+            <div className={`space-y-8 ${inView ? 'animate-slide-up [animation-delay:150ms]' : 'opacity-0'}`}>
               {/* Contact Information */}
-              <Card className="card-metallic p-8">
-                <h3 className="text-2xl font-semibold text-accent mb-6">Contact Information</h3>
+              <Card className="card-blueprint p-8 bg-neutral-900/30">
+                <h3 className="text-xl font-bold text-white mb-6">Directory Nodes</h3>
 
                 <div className="space-y-6">
                   {contactInfo.map((info) => (
                     <div key={info.label} className="flex items-center gap-4 group">
-                      <div className="p-3 glass rounded-lg group-hover:bg-accent/10 transition-colors">
-                        <info.icon className="w-5 h-5 text-accent" />
+                      <div className="p-3 bg-neutral-950 border border-border rounded group-hover:border-amber-500/30 transition-colors">
+                        <info.icon className="w-5 h-5 text-amber-500" />
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">{info.label}</p>
+                        <p className="text-[10px] font-mono text-muted-foreground leading-none mb-1">{info.label.toUpperCase()}</p>
                         {info.href ? (
                           <a
                             href={info.href}
-                            className="text-foreground hover:text-accent transition-colors font-medium"
+                            className="text-sm font-mono text-slate-300 hover:text-white transition-colors"
                           >
                             {info.value}
                           </a>
                         ) : (
-                          <p className="text-foreground font-medium">{info.value}</p>
+                          <p className="text-sm font-mono text-slate-300">{info.value}</p>
                         )}
                       </div>
                     </div>
@@ -225,8 +226,8 @@ const ContactSection = () => {
               </Card>
 
               {/* Social Links */}
-              <Card className="card-metallic p-8">
-                <h3 className="text-2xl font-semibold text-accent mb-6">Follow Me</h3>
+              <Card className="card-blueprint p-8 bg-neutral-900/30">
+                <h3 className="text-xl font-bold text-white mb-6">Social Nodes</h3>
 
                 <div className="flex gap-4">
                   {socialLinks.map((social) => (
@@ -235,18 +236,17 @@ const ContactSection = () => {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`p-4 glass rounded-lg hover:scale-110 transition-all duration-300 ${social.color} group`}
+                      className={`p-4 bg-neutral-950 border border-border rounded transition-all duration-300 hover:scale-105 flex items-center justify-center ${social.color}`}
                       aria-label={social.label}
                     >
-                      <social.icon className="w-6 h-6" />
+                      <social.icon className="w-5 h-5" />
                     </a>
                   ))}
                 </div>
 
-                <div className="mt-6 p-4 glass rounded-lg">
-                  <p className="text-foreground/80 text-sm leading-relaxed">
-                    Open to freelance opportunities and interesting projects.
-                    Let's build something amazing together!
+                <div className="mt-6 p-4 bg-neutral-950 border border-border rounded">
+                  <p className="text-slate-400 font-mono text-xs leading-relaxed">
+                    ⚙️ STATUS: Open for Freelance, secure audits, and direct gas-optimization contracts. Let's compile success.
                   </p>
                 </div>
               </Card>
