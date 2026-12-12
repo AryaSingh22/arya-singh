@@ -27,7 +27,8 @@ function DemoVideo({ m }: { m: Extract<Media, { kind: "video" }> }) {
   const reduced = useReducedMotion();
   useEffect(() => {
     const v = ref.current;
-    if (!v || reduced) return;
+    if (!v) return;
+    if (reduced) { v.pause(); return; }
     // play only while it's on screen
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), {
       threshold: 0.35,
@@ -44,7 +45,7 @@ function DemoVideo({ m }: { m: Extract<Media, { kind: "video" }> }) {
       loop
       playsInline
       preload="metadata"
-      controls={reduced}
+      controls
       aria-label={m.alt}
     >
       <source src={m.webm} type="video/webm" />
@@ -67,7 +68,16 @@ const Arrow = ({ label }: { label?: string }) => (
   </div>
 );
 
-function Diagram({ which }: { which: "arb" | "aa" | "ibc" }) {
+function Diagram({ which }: { which: "arb" | "aa" | "ibc" | "conclave" }) {
+  if (which === "conclave") return (
+    <div className="p-5">
+      <Box title="Mandate" lines={["An agent sets spending limits and permissions"]} />
+      <Arrow />
+      <Box title="Sealed intent" lines={["The agent submits an encrypted bid"]} />
+      <Arrow />
+      <Box accent title="Session" lines={["The chain resolves bids and settles the exchange atomically"]} />
+    </div>
+  );
   if (which === "arb")
     return (
       <div className="p-5">
@@ -110,9 +120,11 @@ export function ProjectMedia({ m, shots }: { m: Media; shots?: { src: string; al
   return (
     <figure>
       {m.kind === "image" && (
+        <a href={m.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
         <Frame light={m.light}>
           <img src={m.src} alt={m.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
         </Frame>
+        </a>
       )}
       {m.kind === "video" && (
         <Frame>

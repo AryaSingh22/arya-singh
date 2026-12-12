@@ -24,7 +24,7 @@ export function SmoothScroll() {
       if (!el) return;
       e.preventDefault();
       // wait a frame so a closing menu can hand scrolling back first
-      requestAnimationFrame(() => getLenis()?.scrollTo(el, { duration: 1.1, offset: id ? -64 : 0, force: true }));
+      requestAnimationFrame(() => getLenis()?.scrollTo(el, { duration: 1.1, force: true }));
       history.replaceState(null, "", `#${id}`);
     };
     document.addEventListener("click", onClick);

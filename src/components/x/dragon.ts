@@ -1,39 +1,42 @@
 import { upstream } from "@/content/site";
 
-/*
-  Shape of the sky-serpent prop, shared by the 3D scene and the flat fallback.
-  The body is a coil of block scales joined by chain links. Nine of the larger
-  scales stand for Arya's upstream pull requests.
-*/
-
-export const PRS = upstream.map((u) => ({
-  label: `${u.repo} #${u.prs[0]}`,
-  url: `https://github.com/${u.repo}/pull/${u.prs[0]}`,
+export const PRS = upstream.slice(0, 9).map(({ repo, pr, what }) => ({
+  label: `${repo} #${pr}`,
+  url: `https://github.com/${repo}/pull/${pr}`,
+  what,
 }));
 
-export const SEGMENTS = 64;
+// Model coordinates use the same 520 × 420 frame as the HTML links and poster.
+export const width = 520;
+export const height = 420;
+export const scalePositions = [0.075, 0.16, 0.24, 0.33, 0.42, 0.51, 0.595, 0.69, 0.78];
 
-export type V3 = [number, number, number];
+const knots = [
+  [178, 117, 34], [235, 91, 10], [315, 81, -25], [383, 108, -40],
+  [395, 158, -36], [335, 201, -15], [233, 222, 16], [139, 247, 36],
+  [108, 295, 46], [150, 342, 35], [245, 361, 5], [355, 348, -20],
+  [432, 302, -30], [442, 251, -22], [422, 222, -12],
+];
 
-/** A point on the spine. t runs from the tail (0) to the head (1); time sends a slow wave along it. */
-export function spine(t: number, time = 0): V3 {
-  const a = t * Math.PI * 2 * 2.1 + 0.6;
-  const r = 1.25 * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, t * 1.1)));
-  const wave = 0.06 * Math.sin(t * Math.PI * 9 - time * 0.9);
+export function spine(t: number) {
+  const u = Math.min(1, Math.max(0, t)) * (knots.length - 1);
+  const i = Math.min(Math.floor(u), knots.length - 2);
+  const f = u - i;
+  return knots[i].map((b, j) => {
+    const a = knots[Math.max(0, i - 1)][j];
+    const c = knots[i + 1][j];
+    const d = knots[Math.min(knots.length - 1, i + 2)][j];
+    return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+  });
+}
+
+export const radius = (t: number) => 0.6 + (27 + 9 * Math.sin(Math.PI * t)) * (1 - Math.pow(t, 2.4));
+
+// Smooth bend shared by the mesh and the links. Keep the skull rigid.
+export function sway(t: number, time: number, x: number, y: number) {
+  const depth = spine(t)[2];
   return [
-    Math.cos(a) * (r + wave),
-    (t - 0.5) * 1.7 + 0.22 * Math.sin(t * Math.PI * 3) + wave,
-    Math.sin(a) * (r + wave),
+    Math.sin(time * 0.7 - t * 7) * (2 + 6 * t) + x * depth * 0.12,
+    Math.cos(time * 0.9 - t * 8) * (4 + 3 * t) + y * depth * 0.1,
   ];
 }
-
-/** Scale thickness: a thin tail, a full body and a slightly narrower neck. */
-export function thickness(t: number) {
-  const body = t < 0.6 ? Math.pow(Math.sin((Math.PI / 2) * (t / 0.6)), 0.8) : 1 - 0.3 * ((t - 0.6) / 0.4);
-  return 0.1 + 0.24 * body;
-}
-
-/** Which segment indices carry a pull request, spread evenly along the body. */
-export const PR_AT: number[] = PRS.map((_, i) => Math.round(10 + (i * (SEGMENTS - 18)) / (PRS.length - 1)));
-
-export const segT = (i: number) => i / (SEGMENTS - 1);

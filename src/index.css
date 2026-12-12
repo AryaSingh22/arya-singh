@@ -9,13 +9,13 @@
 
 @layer base {
   :root {
-    --void: 60 6% 5%;
-    --slab: 60 4% 9%;
-    --bone: 45 20% 92%;
-    --dim: 45 5% 62%;
-    --faint: 45 4% 40%;
-    --line: 45 5% 16%;
-    --signal: 160 60% 56%;
+    --void: 170 18% 5%;
+    --slab: 170 13% 9%;
+    --bone: 150 14% 94%;
+    --dim: 161 7% 70%;
+    --faint: 162 6% 57%;
+    --line: 167 10% 19%;
+    --signal: 159 70% 65%;
 
     --background: var(--void);
     --foreground: var(--bone);
@@ -42,6 +42,7 @@
   html {
     background: hsl(var(--void));
     color-scheme: dark;
+    scroll-padding-top: 64px;
     -webkit-text-size-adjust: 100%;
   }
   html.lenis, html.lenis body { height: auto; }
@@ -82,3 +83,42 @@
   }
 }
 
+@layer components {
+  .hero-button {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors;
+  }
+  .sky {
+    position: relative;
+    aspect-ratio: 520 / 420;
+    background: radial-gradient(ellipse closest-side, #123e334d, transparent);
+    isolation: isolate;
+  }
+  .sky[data-ready="true"]:has(canvas) > img { display: none; }
+  .pr-scale {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: clamp(28px, 8%, 42px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+  .pr-scale::before {
+    content: "";
+    width: 29%;
+    aspect-ratio: 1;
+    border: 1px solid #c0ffe5;
+    background: linear-gradient(135deg, #f1fff9, #63efbf 50%, #19b796 51%);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 3px #092d30, 0 0 12px 4px #6ce2be88;
+    transition: scale 180ms;
+  }
+  .pr-scale[data-active=true]::before {
+    background: #e1fff6;
+    box-shadow: 0 0 0 2px #0e453b, 0 0 0 3px #aaffdd, 0 0 14px 6px #62ffd5a8;
+    scale: 1.24;
+  }
+  .step {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full text-dim transition-colors hover:bg-slab hover:text-signal;
+  }
+}

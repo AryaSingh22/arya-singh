@@ -5,7 +5,7 @@ export const profile = {
   name: "Arya Singh",
   role: "Protocol & smart-contract engineer",
   chains: ["Cosmos SDK", "Solana", "EVM"],
-  line: "I work below the dApp layer: ante handlers, precompiles, token access control, MEV pipelines.",
+  line: "I build blockchain infrastructure in Go, Rust and Solidity, from Cosmos SDK modules to Solana programs and EVM precompiles.",
   location: "India",
   timeZone: "Asia/Kolkata",
   email: "singharya2209@gmail.com",
@@ -17,13 +17,13 @@ export const profile = {
 };
 
 export const about = [
-  "Most of my time goes into Cosmos SDK and cosmos-evm chain code, Solana programs in Rust, and Solidity where it still makes sense.",
-  "I like tests that fail first, small diffs, and writing down why a decision was made. Lately that has meant upstream fixes to core infrastructure, cryptography libraries, and a zero-knowledge login system of my own.",
+  "At BlockX I work on Cosmos SDK modules and test how transactions move through a chain that also runs the EVM. Outside work, I build tools for token access and password authentication.",
+  "I usually start with a test that reproduces the failure. Then I keep the patch small and write down why it works.",
 ];
 
 export const now = [
-  "fixing gas accounting & ante wiring in cosmos/evm",
-  "building Unsaid, password login without the password",
+  "working on gas accounting for cosmos/evm precompiles",
+  "building Unsaid so users can sign in without sending a password",
   "shipping ThawGate (KYC gates for Solana's Token ACL)",
   "tuning ArbEngine Pro, my Solana arbitrage engine",
 ];
@@ -44,9 +44,9 @@ export const work: Job[] = [
     org: "BlockX",
     context: "Cosmos SDK / Ethermint EVM",
     points: [
-      "Builds Cosmos SDK modules in Go, including x/resource and an x402 payment-protocol module that lets AI agents pay for services on-chain.",
-      "Tests agent-driven transaction flows end to end on a Cosmos SDK / EVM hybrid chain: message paths, failure modes, edge cases.",
-      "Helped move validator infrastructure from GCP to OpenMetal; extracted holder balances from chain state for an airdrop.",
+      "Build Cosmos SDK modules in Go, including x/resource and an x402 payment-protocol module that lets AI agents pay for services on-chain.",
+      "Test agent-driven transaction flows end to end on a Cosmos SDK / EVM hybrid chain: message paths, failure modes, edge cases.",
+      "Helped move validators from GCP to OpenMetal and extracted holder balances from chain state for an airdrop.",
     ],
     tags: ["Go", "Cosmos SDK", "Ethermint", "x402"],
   },
@@ -72,70 +72,80 @@ export const work: Job[] = [
   },
 ];
 
-export type Upstream = { repo: string; prs: number[]; what: string; draft?: boolean };
+export type Upstream = { repo: string; pr: number; what: string; merged?: boolean };
 
+// The first nine entries correspond to the nine illuminated scales.
 export const upstream: Upstream[] = [
   {
-    repo: "cosmos/evm",
-    prs: [1316],
-    what: "Sets the fee-recipient module when building the ante handler, fixing a panic on restarted nodes.",
+    repo: "cosmos/evm", pr: 1348, merged: true,
+    what: "Prevent a crash when the IBC precompile receives an empty client message.",
   },
   {
-    repo: "cosmos/evm",
-    prs: [1317],
-    what: "Precompiles now charge the gas a native action consumed, even when that action errors.",
+    repo: "cosmos/evm", pr: 1316, merged: true,
+    what: "Fix a panic on node restart by wiring the fee recipient into the ante handler.",
   },
   {
-    repo: "cosmos/evm",
-    prs: [1320],
-    what: "ERC-20 precompile accepts wrapper bank keepers instead of rejecting them.",
+    repo: "vivarium-collective/process-bigraph", pr: 231, merged: true,
+    what: "Add an opt-in check for invalid process and step outputs, with 27 tests.",
   },
   {
-    repo: "cosmos/evm",
-    prs: [1321],
-    what: "Pins down the FlushToCacheCtx error contract, with a regression test.",
+    repo: "foundry-rs/foundry", pr: 19197,
+    what: "Reject trailing bytes when decoding calldata in Cast.",
   },
   {
-    repo: "cosmos/evm",
-    prs: [1348],
-    what: "Guards ICS-02 updateClient against a nil client message panic.",
+    repo: "RustCrypto/signatures", pr: 1538,
+    what: "Reject inconsistent raw signing keys in SLH-DSA.",
   },
   {
-    repo: "anza-xyz/agave",
-    prs: [15977],
-    what: "Replaces a floating-point freeze-threshold check in the validator client with exact integer math.",
-    draft: true,
+    repo: "near/nearcore", pr: 17139,
+    what: "Return errors when a node can’t retrieve extra blocks during state sync.",
   },
   {
-    repo: "RustCrypto/signatures",
-    prs: [1538],
-    what: "SLH-DSA key validation.",
+    repo: "aptos-labs/aptos-core", pr: 21238,
+    what: "Report disk metrics once per device to avoid double counting mount points.",
   },
   {
-    repo: "zkcrypto/bls12_381",
-    prs: [176],
-    what: "Constant-time hardening.",
+    repo: "RustCrypto/SSH", pr: 685,
+    what: "Clear passphrases and key material from memory after reading PuTTY keys.",
   },
   {
-    repo: "vivarium-collective/process-bigraph",
-    prs: [231],
-    what: "Opt-in debug check that validates process and step update outputs, with 27 tests.",
+    repo: "zkcrypto/bls12_381", pr: 176,
+    what: "Remove variable-time division from a base-three conversion.",
   },
-];
-
-// Opened more recently; listed by repo only.
-export const upstreamMore: { repo: string; pr: number }[] = [
-  { repo: "RustCrypto/SSH", pr: 685 },
-  { repo: "zkcrypto/jubjub", pr: 78 },
-  { repo: "foundry-rs/foundry", pr: 19197 },
-  { repo: "aptos-labs/aptos-core", pr: 21238 },
-  { repo: "near/nearcore", pr: 17139 },
+  {
+    repo: "zkcrypto/jubjub", pr: 78,
+    what: "Expose the curve cofactor as a public constant.",
+  },
+  {
+    repo: "cosmos/evm", pr: 1321,
+    what: "Document how FlushToCacheCtx handles errors and test that behavior.",
+  },
+  {
+    repo: "cosmos/evm", pr: 1320,
+    what: "Support wrapped bank keepers in ERC-20 transfers.",
+  },
+  {
+    repo: "cosmos/evm", pr: 1317,
+    what: "Account for gas used by a native action even when it fails.",
+  },
+  {
+    repo: "anza-xyz/agave", pr: 15977,
+    what: "Use exact integer arithmetic for the validator freeze threshold.",
+  },
+  {
+    repo: "paradigmxyz/reth", pr: 27848,
+    what: "Make RPC precompile moves deterministic.",
+  },
+  {
+    repo: "solanabr/solana-stablecoin-standard", pr: 24,
+    what: "Propose stablecoin tooling for Solana, including an SDK, CLI and backend services.",
+  },
 ];
 
 export type Media =
   | { kind: "image"; src: string; alt: string; caption: string; light?: boolean }
   | { kind: "video"; src: string; webm: string; poster: string; alt: string; caption: string }
-  | { kind: "diagram"; diagram: "arb" | "aa" | "ibc"; caption: string };
+  | { kind: "diagram"; diagram: "arb" | "aa" | "ibc" | "conclave"; caption: string };
 
 export type Project = {
   name: string;
@@ -145,6 +155,7 @@ export type Project = {
   stack: string[];
   href?: string;
   status?: string;
+  demo?: { label: string; href: string };
   media?: Media;
   shots?: { src: string; alt: string }[];
 };
@@ -158,7 +169,8 @@ export const projects: Project[] = [
       "Password login where the password never leaves the browser. Schnorr proofs and OPAQUE, a Rust core compiled to WebAssembly, an attack lab, and a migration path from existing bcrypt hashes.",
     stack: ["Rust", "WASM", "Schnorr", "OPAQUE"],
     href: "https://github.com/AryaSingh22/Unsaid",
-    status: "v0.1 · not yet audited",
+    status: "v0.1.0 · unaudited",
+    demo: { label: "Release", href: "https://github.com/AryaSingh22/Unsaid/releases/tag/v0.1.0" },
     media: {
       kind: "image",
       src: "/work/unsaid-lab.webp",
@@ -175,7 +187,8 @@ export const projects: Project[] = [
       "KYC and sanctions gates for Solana's Token ACL (sRFC 37). Holders unlock a regulated token with a valid credential and lose access when it's revoked, with no transfer hook, so the token still works in DeFi.",
     stack: ["Rust", "Anchor", "Token-2022", "TypeScript"],
     href: "https://github.com/AryaSingh22/thawgate",
-    status: "SDK + CLI on npm · devnet console",
+    status: "Devnet only · unaudited",
+    demo: { label: "Console", href: "https://aryasingh22.github.io/thawgate/console/" },
     media: {
       kind: "video",
       src: "/work/thawgate-demo.mp4",
@@ -225,11 +238,14 @@ export const projects: Project[] = [
     summary:
       "A Cosmos SDK chain for a consensus-native sealed-bid exchange between autonomous agents. Determinism gate, spend commitments, BLS threshold cryptography, every architecture decision logged.",
     stack: ["Go", "Cosmos SDK v0.50", "BLS threshold"],
-    status: "in development",
+    href: "https://github.com/AryaSingh22/conclave",
+    status: "In development",
+    media: { kind: "diagram", diagram: "conclave", caption: "Sealed bids in the Conclave design." },
   },
 ];
 
 export const alsoBuilt = [
+  { name: "Solana Stablecoin Standard", href: "https://github.com/AryaSingh22/solana-stablecoin-standard", note: "Token-2022, SDK and CLI" },
   { name: "Medical Patients Record System", href: "https://github.com/AryaSingh22/Medical-Patients-Record-System", note: "encrypted IPFS, RBAC, audit log" },
   { name: "The Flash Loan", href: "https://github.com/AryaSingh22/The-Flash-Loan", note: "flash-loan strategy framework" },
   { name: "SubZero Protocol", href: "https://github.com/AryaSingh22/SubZero-Protocol", note: "ERC-4337 gasless subscriptions" },
@@ -251,13 +267,3 @@ export const education = {
   degree: "B.Tech, Computer Science & Engineering",
   period: "2022 — 2026",
 };
-
-export const sections = [
-  { id: "about", label: "About" },
-  { id: "now", label: "Now" },
-  { id: "work", label: "Work" },
-  { id: "upstream", label: "Upstream" },
-  { id: "built", label: "Built" },
-  { id: "stack", label: "Stack" },
-  { id: "contact", label: "Contact" },
-] as const;

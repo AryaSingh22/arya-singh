@@ -6,7 +6,7 @@ import { About, Built, Contact, Stack, Upstream, Work } from "@/components/x/Sec
 const Index = () => (
   <div className="relative min-h-dvh overflow-x-clip">
     <a
-      href="#about"
+      href="#upstream"
       className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-16 focus:z-[90] focus:rounded focus:bg-bone focus:px-3 focus:py-2 focus:text-void"
     >
       Skip to content
@@ -15,9 +15,9 @@ const Index = () => (
     <Nav />
     <main>
       <Hero />
-      <About />
       <Upstream />
       <Built />
+      <About />
       <Work />
       <Stack />
     </main>
