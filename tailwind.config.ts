@@ -6,24 +6,19 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
-    container: {
-      center: true,
-      padding: "1.5rem",
-      screens: { "2xl": "1280px" },
-    },
     extend: {
       fontFamily: {
-        serif: ['"Instrument Serif"', "ui-serif", "Georgia", "serif"],
+        display: ['"Anton"', "Impact", "ui-sans-serif", "sans-serif"],
         sans: ['"Geist Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ['"Geist Mono Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
-        paper: "hsl(var(--paper))",
-        ink: "hsl(var(--ink))",
+        void: "hsl(var(--void))",
+        slab: "hsl(var(--slab))",
+        bone: "hsl(var(--bone))",
         dim: "hsl(var(--dim))",
         faint: "hsl(var(--faint))",
-        rule: "hsl(var(--rule))",
-        wash: "hsl(var(--wash))",
+        line: "hsl(var(--line))",
         signal: "hsl(var(--signal))",
         // shadcn tokens, kept so the ui/ primitives still render
         border: "hsl(var(--border))",
@@ -38,16 +33,6 @@ export default {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
-        sidebar: {
-          DEFAULT: "hsl(var(--background))",
-          foreground: "hsl(var(--foreground))",
-          primary: "hsl(var(--primary))",
-          "primary-foreground": "hsl(var(--primary-foreground))",
-          accent: "hsl(var(--accent))",
-          "accent-foreground": "hsl(var(--accent-foreground))",
-          border: "hsl(var(--border))",
-          ring: "hsl(var(--ring))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -57,12 +42,14 @@ export default {
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
         "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
-        blink: { "0%, 49%": { opacity: "1" }, "50%, 100%": { opacity: "0" } },
+        marquee: { from: { transform: "translate3d(0,0,0)" }, to: { transform: "translate3d(-50%,0,0)" } },
+        pulse2: { "0%,100%": { opacity: "1" }, "50%": { opacity: ".35" } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        blink: "blink 1.05s steps(1) infinite",
+        marquee: "marquee var(--marquee-speed, 40s) linear infinite",
+        pulse2: "pulse2 2s ease-in-out infinite",
       },
     },
   },

@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#f4f2ee",
-  "background_color": "#f4f2ee",
+  "theme_color": "#0d0d0c",
+  "background_color": "#0d0d0c",
   "display": "standalone"
 }
