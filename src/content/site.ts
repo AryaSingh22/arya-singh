@@ -62,7 +62,7 @@ export const work: Job[] = [
 
 export type Upstream = { repo: string; pr: number; what: string; merged?: boolean };
 
-// The first nine entries correspond to the nine illuminated scales.
+// The open-source section keeps the full contribution list.
 export const upstream: Upstream[] = [
   {
     repo: "cosmos/evm", pr: 1348, merged: true,

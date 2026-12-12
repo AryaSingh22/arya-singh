@@ -30,7 +30,7 @@ function Serpent({ stage }: Pick<Props, "stage">) {
       pos.setXY(i, vertices[3 * i] + dx + motion.x * depth * 0.1, vertices[3 * i + 1] - dy - motion.y * depth * 0.1);
     }
     pos.needsUpdate = true;
-    stage.current?.querySelectorAll<HTMLElement>(".pr-scale").forEach((link, i) => {
+    stage.current?.querySelectorAll<HTMLElement>(".milestone-scale").forEach((link, i) => {
       const [x, y] = offset(scalePositions[i]);
       link.style.transform = `translate(calc(-50% + ${x * viewport.width / width}px), calc(-50% + ${y * viewport.height / height}px))`;
     });

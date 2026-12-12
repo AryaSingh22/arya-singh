@@ -27,16 +27,16 @@ function Clouds() {
   );
 }
 
-export function Atmosphere({ paused }: { paused: boolean }) {
+export function Atmosphere() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  // Start on the approach, so even the still frame shows the dragon.
+  // Begin on the approach so the dragon is visible on first paint.
   const elapsed = useRef(10);
   useEffect(() => {
-    if (canvas.current) return animateFlight(canvas.current, elapsed, paused);
-  }, [paused]);
+    if (canvas.current) return animateFlight(canvas.current, elapsed);
+  }, []);
 
   return (
-    <div aria-hidden className="atmosphere" data-paused={paused}>
+    <div aria-hidden className="atmosphere">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
       <Clouds />
     </div>

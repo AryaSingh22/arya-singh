@@ -1,15 +1,8 @@
-import { upstream } from "@/content/site";
-
-export const PRS = upstream.slice(0, 9).map(({ repo, pr, what }) => ({
-  label: `${repo} #${pr}`,
-  url: `https://github.com/${repo}/pull/${pr}`,
-  what,
-}));
+import { milestones } from "@/content/milestones";
 
 // Model coordinates use the same 520 × 420 frame as the HTML links and poster.
 export const width = 520;
 export const height = 420;
-export const scalePositions = [0.075, 0.16, 0.24, 0.33, 0.42, 0.51, 0.595, 0.69, 0.78];
 
 const knots = [
   [178, 117, 34], [235, 91, 10], [315, 81, -25], [383, 108, -40],
@@ -40,3 +33,25 @@ export function sway(t: number, time: number, x: number, y: number) {
     Math.cos(time * 0.9 - t * 8) * (4 + 3 * t) + y * depth * 0.1,
   ];
 }
+
+// Space milestones by distance along the projected spine. The earliest
+// event starts at the tail and the most recent sits beside the head.
+function markerPositions(count: number) {
+  const start = 0.055, end = 0.86;
+  const steps = 300;
+  const distances = [0];
+  let [x, y] = spine(start);
+  for (let i = 1; i <= steps; i++) {
+    const [nextX, nextY] = spine(start + (end - start) * i / steps);
+    distances.push(distances[i - 1] + Math.hypot(nextX - x, nextY - y));
+    x = nextX;
+    y = nextY;
+  }
+  return Array.from({ length: count }, (_, i) => {
+    const distance = distances[steps] * i / Math.max(count - 1, 1);
+    const index = distances.findIndex((d) => d >= distance);
+    return start + (end - start) * index / steps;
+  }).reverse();
+}
+
+export const scalePositions = markerPositions(milestones.length);

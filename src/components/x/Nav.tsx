@@ -1,4 +1,3 @@
-import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "@/content/site";
@@ -12,7 +11,7 @@ const links = [
   { id: "contact", label: "Contact" },
 ];
 
-export function Nav({ paused, toggleMotion }: { paused: boolean; toggleMotion: () => void }) {
+export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -55,15 +54,6 @@ export function Nav({ paused, toggleMotion }: { paused: boolean; toggleMotion: (
               ))}
             </ul>
           </nav>
-          <button
-            type="button" onClick={toggleMotion}
-            className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors",
-              paused ? "border-signal/60 bg-signal/10 text-signal hover:bg-signal/20" : "border-line text-dim hover:text-signal")}
-            title={paused ? "Play the dragon and clouds" : "Pause the dragon and clouds"}
-          >
-            {paused ? <Play size={12} /> : <Pause size={12} />}
-            {paused ? "Play scene" : "Pause scene"}
-          </button>
           <button
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
