@@ -1,63 +1,33 @@
-# Arya Singh - Blockchain Developer Portfolio
+# Arya Singh
 
-A premium, high-performance portfolio website built with **React 19**, **Vite**, and **Tailwind CSS**, featuring a custom **Metallic Design System** and interactive 3D elements.
+[Portfolio](https://arya-singh-phi.vercel.app/) · [GitHub](https://github.com/AryaSingh22)
 
-![Portfolio Preview](src/assets/dao-dashboard.png)
+Protocol and smart-contract engineering across Cosmos SDK, Solana and the EVM.
 
-## 🚀 Tech Stack
+![A faceted jade sky serpent from the portfolio](public/work/serpent.webp)
 
-- **Frontend:** React 19, TypeScript, Vite
-- **Styling:** Tailwind CSS, Shadcn/ui, Framer Motion
-- **3D & Graphics:** React Three Fiber, Recharts
-- **Deployment:** Vercel
+## Run locally
 
-## ✨ Key Features
+Use Node 22.15 or later in the Node 22 series. The Vercel install configuration uses legacy peer resolution.
 
-- **Premium Metallic Design:** Custom CSS variables for chrome, platinum, and gunmetal gradients.
-- **3D Hero Section:** Interactive 3D elements using `@react-three/fiber`.
-- **Dynamic Stats:** Visual proficiency graphs and charts.
-- **Project Showcase:** Detailed project cards with status badges (Open Source, Experimental, Prototype).
-- **Responsive:** Fully optimized for all devices.
-
-## 🛠️ Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/AryaSingh22/arya-singh.git
-   cd arya-singh
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install --legacy-peer-deps
-   ```
-
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-## 📂 Project Structure
-
-```
-src/
-├── assets/          # Images and static assets
-├── components/      # Reusable UI components
-│   ├── Portfolio/   # Portfolio-specific sections (Hero, About, Projects, etc.)
-│   └── ui/          # Shadcn UI components
-├── pages/           # Main page views
-└── index.css        # Global styles & Metallic Design System
+```sh
+npm ci --legacy-peer-deps
+npm run dev
 ```
 
-## 🔗 Featured Projects
+## Check a change
 
-- **SubZero Protocol:** Gasless payment system using ERC-4337.
-- **Decentralized Escrow:** Secure, gas-optimized escrow smart contracts.
-- **DAO Governance:** Experimental governance system with token-weighted voting.
-- **Flash Loan Contract:** DeFi prototype for flash loan mechanics.
+```sh
+npx tsc --noEmit -p tsconfig.app.json
+npm run lint
+npm run build
+npm run preview
+```
 
-## 📬 Contact
+## Update the site
 
-- **Location:** Bhubaneswar, India
-- **Email:** singharya2209@gmail.com
-- **GitHub:** [AryaSingh22](https://github.com/AryaSingh22)
+- Edit `src/content/site.ts` for the profile, projects, work history and upstream pull requests. The list is curated. Check GitHub before setting `merged: true`.
+- The first nine pull requests appear on the serpent. Each scale is a native link. The arrows below the model browse the same links and summaries.
+- The React Three Fiber scene loads separately. The model lives in `src/components/x/serpentMesh.ts`. The spine and link coordinates share the 520 × 420 frame in `dragon.ts`.
+- When changing the silhouette, refresh `public/work/serpent.webp` from a transparent render of the resting mesh without the link overlays. The site uses that frame during loading, with reduced motion, and without WebGL 2.
+- Keep project screenshots, recordings and posters under `public/work/`. The project diagrams live in `src/components/x/ProjectMedia.tsx`.

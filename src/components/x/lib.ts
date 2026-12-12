@@ -6,7 +6,7 @@ export const easeOut = [0.16, 1, 0.3, 1] as const;
 export function canWebGL(): boolean {
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    return !!(c.getContext("webgl2"));
   } catch {
     return false;
   }

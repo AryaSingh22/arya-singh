@@ -4,9 +4,9 @@ import { profile } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { id: "about", label: "About" },
-  { id: "upstream", label: "Upstream" },
+  { id: "upstream", label: "Open source" },
   { id: "built", label: "Projects" },
+  { id: "about", label: "About" },
   { id: "work", label: "Work" },
   { id: "contact", label: "Contact" },
 ];
@@ -34,8 +34,12 @@ export function Nav() {
         scrolled || open ? "border-line bg-void/80 backdrop-blur-md" : "border-transparent",
       )}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:px-8">
-        <a href="#top" className="text-[15px] font-medium tracking-tight">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
+        <a href="#top" className="flex items-center gap-2.5 text-[15px] font-medium tracking-tight" onClick={() => setOpen(false)}>
+          <svg width="24" height="26" viewBox="0 0 24 26" fill="none" aria-hidden>
+            <path d="M2 21 12 3l10 18-10-5z" stroke="currentColor" strokeWidth="1.7" className="text-signal"/>
+            <path d="m12 8 3 6-3-1.3L9 14z" fill="currentColor" className="text-signal"/>
+          </svg>
           {profile.name}
         </a>
         <nav aria-label="Site" className="hidden md:block">

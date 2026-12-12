@@ -1,6 +1,7 @@
+import { ArrowUpRight, ChevronDown, GitMerge, GitPullRequest } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { about, alsoBuilt, education, now, profile, projects, stack, upstream, upstreamMore, work } from "@/content/site";
+import { about, alsoBuilt, education, now, profile, projects, stack, upstream, work } from "@/content/site";
 import { easeOut, useIST } from "./lib";
 import { ProjectMedia } from "./ProjectMedia";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-5 md:px-8">
-      <div className="grid gap-8 border-t border-line py-16 md:grid-cols-[180px_1fr] md:gap-12 md:py-24">
+      <div className="grid gap-6 border-t border-line py-12 md:grid-cols-[136px_minmax(0,1fr)] md:gap-9 md:py-16">
         <h2 id={`${id}-title`} className="label md:pt-1">
           {title}
         </h2>
@@ -39,7 +40,7 @@ export function About() {
     <Section id="about" title="About">
       <Reveal>
         <p className="max-w-[34ch] text-2xl leading-snug tracking-[-0.015em] md:text-[28px]">
-          I build the parts of a chain that other people build on, and I&rsquo;d rather prove than promise.
+          I care about what happens when a node restarts, a transaction fails or a credential expires.
         </p>
       </Reveal>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_220px]">
@@ -74,52 +75,39 @@ export function About() {
 /* ---------- Upstream ---------- */
 
 export function Upstream() {
+  const [expanded, setExpanded] = useState(false);
+  const featured = 5;
   return (
-    <Section id="upstream" title="Upstream">
-      <Reveal>
-        <p className="max-w-[60ch] text-[15px] leading-relaxed text-dim md:text-base">
-          Pull requests to code I don&rsquo;t own: chain infrastructure, validator clients and cryptography libraries.
-        </p>
-      </Reveal>
-      <Reveal className="mt-8">
-        <ul className="border-t border-line">
-          {upstream.map((u) => {
-            const n = u.prs[0];
-            return (
-              <li key={u.repo + n} className="border-b border-line">
-                <a
-                  href={`https://github.com/${u.repo}/pull/${n}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group grid gap-1.5 py-4 transition-colors md:grid-cols-[230px_1fr_auto] md:items-baseline md:gap-6"
-                >
-                  <span className="font-mono text-[13px] text-dim">
-                    {u.repo} <span className="text-bone">#{n}</span>
-                  </span>
-                  <span className="text-[15px] leading-relaxed text-bone/80 transition-colors group-hover:text-bone">{u.what}</span>
-                  <span className="flex items-center gap-2 font-mono text-xs text-faint transition-colors group-hover:text-signal">
-                    {u.draft && <span className="chip">draft</span>}↗
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </Reveal>
-      <Reveal className="mt-8 flex flex-wrap items-center gap-2">
-        <span className="label mr-2">Recently opened</span>
-        {upstreamMore.map((m) => (
-          <a
-            key={m.repo}
-            href={`https://github.com/${m.repo}/pull/${m.pr}`}
-            target="_blank"
-            rel="noreferrer"
-            className="chip transition-colors hover:border-bone/40 hover:text-bone"
-          >
-            {m.repo} #{m.pr}
-          </a>
+    <Section id="upstream" title="Open source">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-xl font-medium tracking-tight md:text-2xl">Upstream contributions</p>
+        <a className="shrink-0 text-sm text-dim hover:text-signal" href="https://github.com/search?q=is%3Apr+author%3AAryaSingh22+-user%3AAryaSingh22&type=pullrequests" target="_blank" rel="noreferrer">
+          GitHub ↗
+        </a>
+      </div>
+      <ul id="pull-requests" className="mt-5 divide-y divide-line border-y border-line">
+        {upstream.slice(0, expanded ? upstream.length : featured).map(({ repo, pr, merged, what }) => (
+          <li key={repo + pr}>
+            <a href={`https://github.com/${repo}/pull/${pr}`} target="_blank" rel="noreferrer"
+              className="group grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 py-5 lg:grid-cols-[250px_1fr_auto]">
+              <span className="flex min-w-0 items-center gap-2 font-mono text-[13px]">
+                {merged ? <GitMerge size={16} className="shrink-0 text-signal" /> : <GitPullRequest size={16} className="shrink-0 text-dim" />}
+                <span className="break-words">{repo} <span className="text-dim">#{pr}</span></span>
+              </span>
+              <span className="col-span-2 text-[15px] leading-relaxed text-dim group-hover:text-bone lg:col-span-1">{what}</span>
+              <span className="col-start-2 row-start-1 flex items-center gap-3 text-faint group-hover:text-signal lg:col-start-auto lg:row-start-auto">
+                {merged && <span className="font-mono text-xs text-signal">Merged</span>}
+                <ArrowUpRight size={16} />
+              </span>
+            </a>
+          </li>
         ))}
-      </Reveal>
+      </ul>
+      <button className="mt-5 flex items-center gap-2 py-2 text-sm text-dim hover:text-signal" aria-expanded={expanded}
+        aria-controls="pull-requests" onClick={() => setExpanded(!expanded)}>
+        {expanded ? "Show fewer pull requests" : `View all ${upstream.length} pull requests`}
+        <ChevronDown size={15} className={expanded ? "rotate-180" : ""} />
+      </button>
     </Section>
   );
 }
@@ -143,7 +131,7 @@ export function Built() {
                 <p className="font-mono text-[11px] text-faint">
                   {p.kind} · {p.year}
                 </p>
-                <h3 className="mt-3 text-lg font-medium tracking-tight">{p.name}</h3>
+                <h3 className="mt-3 text-xl font-medium tracking-tight">{p.name}</h3>
                 <p className="mt-2 max-w-prose text-[14px] leading-relaxed text-dim">{p.summary}</p>
                 <div className="mt-5 flex flex-wrap gap-1.5">
                   {p.stack.map((s) => (
@@ -152,11 +140,12 @@ export function Built() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-4 text-[13px] md:mt-auto">
-                  <span className={cn("font-mono text-[11px]", p.status ? "text-signal/80" : "text-faint")}>{p.status ?? ""}</span>
+                <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-[13px]">
+                  <span className={cn("mr-auto font-mono text-[11px]", p.status ? "text-signal/80" : "text-faint")}>{p.status ?? ""}</span>
+                  {p.demo && <a className="text-signal hover:underline" href={p.demo.href} target="_blank" rel="noreferrer">{p.demo.label} ↗</a>}
                   {p.href ? (
                     <a href={p.href} target="_blank" rel="noreferrer" className="shrink-0 text-dim transition-colors hover:text-bone">
-                      Code ↗
+                      GitHub ↗
                     </a>
                   ) : (
                     <span className="shrink-0 text-faint">Private for now</span>
@@ -168,7 +157,7 @@ export function Built() {
         ))}
       </div>
       <Reveal className="mt-12">
-        <p className="label">Earlier, mostly EVM</p>
+        <p className="label">More projects</p>
         <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
           {alsoBuilt.map((a) => (
             <li key={a.name}>
