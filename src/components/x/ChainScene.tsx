@@ -124,7 +124,7 @@ function Serpent({ still, onHover }: { still: boolean; onHover: PropProps["onHov
   });
 
   return (
-    <group rotation={[0.14, 0, -0.1]}>
+    <group rotation={[0.42, 0, -0.08]}>
       <group ref={group}>
         {Array.from({ length: SEGMENTS - 1 }, (_, i) => {
           const t = segT(i);
@@ -173,7 +173,7 @@ function Serpent({ still, onHover }: { still: boolean; onHover: PropProps["onHov
                 />
                 <Edges threshold={20} color={isPr ? MINT : EDGE} />
               </RoundedBox>
-              {i % 3 === 1 && t > 0.12 && t < 0.92 && (
+              {i % 4 === 1 && t > 0.12 && t < 0.92 && (
                 <mesh position={[0, w * 0.62, 0]} rotation={[0, 0, Math.PI / 4]}>
                   <boxGeometry args={[0.012, w * 0.55, w * 0.5]} />
                   <meshStandardMaterial color="#2a2c27" metalness={0.4} roughness={0.5} />
