@@ -150,7 +150,7 @@ export function drawFlight(ctx: Context, w: number, h: number, elapsed: number) 
   ctx.restore();
 }
 
-export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: number }, paused: boolean) {
+export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: number }) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const ctx = context;
@@ -173,7 +173,7 @@ export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: num
   }
   resize();
   window.addEventListener("resize",resize);
-  if (!paused) frame = requestAnimationFrame(tick);
+  frame = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener("resize",resize);

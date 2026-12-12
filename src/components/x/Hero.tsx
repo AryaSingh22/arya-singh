@@ -1,9 +1,11 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView } from "framer-motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Github, GitPullRequest, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Github, Mail, MapPin } from "lucide-react";
 import { profile } from "@/content/site";
 import { canWebGL, useIST } from "./lib";
-import { height, PRS, scalePositions, spine, width } from "./dragon";
+import { formatDate, milestones } from "@/content/milestones";
+import { Timeline } from "./Timeline";
+import { height, scalePositions, spine, width } from "./dragon";
 
 const ChainScene = lazy(() => import("./ChainScene"));
 
@@ -13,20 +15,19 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-function SkySerpent({ paused }: { paused: boolean }) {
+function SkySerpent() {
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
   const [gl, setGl] = useState(false);
   const [ready, setReady] = useState(false);
-  const [selected, select] = useState(0);
-  const current = PRS[selected];
+  const [selected, select] = useState(milestones.length - 1);
   useEffect(() => {
-    if (!paused && !gl) setGl(canWebGL());
-  }, [paused, gl]);
+    setGl(canWebGL());
+  }, []);
 
   return (
     <figure className="mx-auto w-full max-w-[540px] min-w-0">
-      <div ref={stage} className="sky" data-ready={ready} aria-label="Sky serpent with links to nine pull requests">
+      <div ref={stage} className="sky" data-ready={ready} role="group" aria-label="Select a milestone on the dragon, from tail to head">
         <svg viewBox="0 0 520 420" className="absolute inset-0 w-full" aria-hidden>
           <g stroke="currentColor" fill="none" className="text-signal/20">
             <circle cx="260" cy="210" r="190" strokeDasharray="1 6" />
@@ -45,48 +46,40 @@ function SkySerpent({ paused }: { paused: boolean }) {
           <SceneBoundary>
             <Suspense fallback={null}>
               <div className="absolute inset-0" data-scene>
-                <ChainScene active={inView && !paused} stage={stage} onReady={() => setReady(true)} />
+                <ChainScene active={inView} stage={stage} onReady={() => setReady(true)} />
               </div>
             </Suspense>
           </SceneBoundary>
         )}
         <img className="pointer-events-none absolute inset-0 w-full" src="/work/serpent.webp" alt="" />
-        {PRS.map((pr, i) => {
+        {milestones.map((item, i) => {
           const [x, y] = spine(scalePositions[i]);
           return (
-            <a key={pr.url} className="pr-scale" href={pr.url} target="_blank" rel="noreferrer"
-              aria-label={`${pr.label}. ${pr.what}`} data-active={selected === i}
-              onMouseEnter={() => select(i)} onFocus={() => select(i)}
+            <button key={item.date + item.title} className="milestone-scale"
+              aria-label={`${formatDate(item.date)} · ${item.kind} · ${item.title}`}
+              aria-pressed={selected === i} data-kind={item.kind}
+              onMouseEnter={() => select(i)} onClick={() => select(i)} onFocus={() => select(i)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const step = event.key === "ArrowRight" ? 1 : -1;
+                const next = (i + step + milestones.length) % milestones.length;
+                stage.current?.querySelectorAll<HTMLButtonElement>(".milestone-scale")[next]?.focus();
+              }}
               style={{ left: `${100 * x / width}%`, top: `${100 * y / height}%` }} />
           );
         })}
       </div>
-      <figcaption className="mx-auto flex max-w-[440px] items-center justify-between gap-1 text-xs">
-        <button className="step" aria-label="Previous pull request" onClick={() => select((selected + PRS.length - 1) % PRS.length)}>
-          <ChevronLeft size={16} />
-        </button>
-        <div aria-live="polite" className="min-w-0 text-center">
-          <a className="inline-flex max-w-full items-center gap-2 font-mono text-bone transition-colors hover:text-signal"
-            href={current.url} target="_blank" rel="noreferrer" title={current.what}>
-            <GitPullRequest size={14} className="shrink-0 text-signal" />
-            <span className="break-all">{current.label}</span>
-            <ArrowUpRight size={14} className="shrink-0" />
-          </a>
-        </div>
-        <button className="step" aria-label="Next pull request" onClick={() => select((selected + 1) % PRS.length)}>
-          <ChevronRight size={16} />
-        </button>
-      </figcaption>
-      <p className="mx-auto mt-1 min-h-[3em] max-w-[46ch] text-center text-[13px] leading-normal text-dim">{current.what}</p>
+      <Timeline selected={selected} select={select} />
     </figure>
   );
 }
 
-export function Hero({ paused }: { paused: boolean }) {
+export function Hero() {
   const time = useIST();
   return (
     <section id="top" aria-labelledby="hero-title"
-      className="mx-auto grid max-w-6xl items-center gap-5 px-5 pb-12 pt-28 md:grid-cols-[1fr_1.08fr] md:gap-4 md:px-8 md:pb-16 md:pt-28">
+      className="mx-auto grid max-w-6xl items-center gap-5 px-5 pb-10 pt-24 md:grid-cols-[1fr_1.08fr] md:gap-4 md:px-8 md:pb-10 md:pt-24">
       <div>
         <p className="label flex items-center gap-3 !text-signal">
           <span className="h-1.5 w-1.5 rounded-full bg-signal shadow-[0_0_10px_#60ebbe]" aria-hidden />
@@ -109,7 +102,7 @@ export function Hero({ paused }: { paused: boolean }) {
           <MapPin size={13} /> {profile.location} · {time} IST
         </p>
       </div>
-      <SkySerpent paused={paused} />
+      <SkySerpent />
     </section>
   );
 }

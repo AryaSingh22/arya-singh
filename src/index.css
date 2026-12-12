@@ -94,16 +94,16 @@
     isolation: isolate;
   }
   .sky[data-ready="true"]:has(canvas) > img { display: none; }
-  .pr-scale {
+  .milestone-scale {
     position: absolute;
     display: grid;
     place-items: center;
-    width: clamp(28px, 8%, 42px);
+    width: clamp(25px, 7.5%, 40px);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     border-radius: 50%;
   }
-  .pr-scale::before {
+  .milestone-scale::before {
     content: "";
     width: 29%;
     aspect-ratio: 1;
@@ -113,7 +113,17 @@
     box-shadow: 0 0 0 3px #092d30, 0 0 12px 4px #6ce2be88;
     transition: scale 180ms;
   }
-  .pr-scale[data-active=true]::before {
+  .milestone-scale[data-kind="Hackathon"]::before {
+    border-color: #ffedc1;
+    background: linear-gradient(135deg, #fff3cf, #f0c678 50%, #b58543 51%);
+    box-shadow: 0 0 0 3px #332d22, 0 0 10px 3px #ebb76866;
+  }
+  .milestone-scale[data-kind="Offer"]::before {
+    background: linear-gradient(135deg, white, #b8cfff 50%, #728bcb 51%);
+    border-color: #d6e6ff;
+    box-shadow: 0 0 0 3px #192133, 0 0 10px 3px #8aa5ed77;
+  }
+  .milestone-scale[aria-pressed=true]::before {
     background: #e1fff6;
     box-shadow: 0 0 0 2px #0e453b, 0 0 0 3px #aaffdd, 0 0 14px 6px #62ffd5a8;
     scale: 1.24;
@@ -184,7 +194,6 @@
 .cloud-west { bottom: 7%; left: -5%; }
 .cloud-south { bottom: -3%; right: -4%; scale: -.85 .85; }
 .cloud-east, .cloud-west { animation-duration: 15s; animation-delay: -8s; animation-direction: alternate-reverse; }
-.atmosphere[data-paused="true"] .cloud { animation-play-state: paused; }
 @keyframes drift { from { transform: translate(-12%, -9%); } to { transform: translate(9%, 9%); } }
 @media (max-width: 767px) {
   .cloud { opacity: .28; animation-duration: 8s; }
