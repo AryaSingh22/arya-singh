@@ -122,3 +122,76 @@
     @apply grid h-10 w-10 shrink-0 place-items-center rounded-full text-dim transition-colors hover:bg-slab hover:text-signal;
   }
 }
+
+@layer components {
+  .career li {
+    @apply relative grid gap-1 pl-7 pb-10 lg:grid-cols-[185px_minmax(0,1fr)] lg:gap-6 lg:pl-9;
+  }
+  .career li:last-child { padding-bottom: 0; }
+  .career li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset: 10px auto -10px 4px;
+    width: 1px;
+    background: linear-gradient(hsl(var(--line)), #40524c, hsl(var(--line)));
+  }
+  .career li::after {
+    content: "";
+    @apply absolute left-0 top-1.5 h-[9px] w-[9px] rotate-45 border border-faint bg-void lg:top-3;
+  }
+  .career li:first-child::after {
+    @apply border-signal bg-signal;
+    box-shadow: 0 0 15px #6aeeae66;
+  }
+  .period { @apply font-mono text-xs leading-5 text-faint lg:pt-1.5; }
+  .career li:first-child .period { @apply text-signal; }
+  .project {
+    @apply relative flex flex-col rounded-2xl border border-line bg-slab/85 px-6 pb-4 pt-6 transition-colors;
+  }
+  .project:has(.inspect:is(:hover,:focus-visible)) {
+    @apply border-signal/50 bg-slab;
+  }
+  .inspect::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; }
+  .project-dialog {
+    @apply m-auto w-[min(640px,92vw)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-void p-0 text-bone;
+    max-height: 86dvh;
+  }
+  .project-dialog::backdrop { background: #010706b8; backdrop-filter: blur(6px); }
+  html:has(.project-dialog[open]) { overflow: hidden; }
+}
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 0% 20%, #19372e55, transparent 44%),
+              radial-gradient(ellipse at 100% 72%, #142b2c55, transparent 45%);
+}
+.atmosphere canvas {
+  mask-image: linear-gradient(to right, black 8%, #0005 25%, #0004 72%, #000b 95%);
+}
+.cloud {
+  position: absolute;
+  width: clamp(280px, 38vw, 680px);
+  mask-image: linear-gradient(90deg, black 15%, #0008 48%, transparent 97%);
+  opacity: .24;
+  animation: drift 29s ease-in-out infinite alternate;
+}
+.cloud-north { top: 4%; left: -4%; }
+.cloud-east { top: 32%; right: -4%; scale: -1 1; }
+.cloud-west { bottom: 7%; left: -5%; }
+.cloud-south { bottom: -3%; right: -4%; scale: -.85 .85; }
+.cloud-east, .cloud-west { animation-duration: 37s; animation-direction: alternate-reverse; }
+.atmosphere[data-paused="true"] .cloud { animation-play-state: paused; }
+@keyframes drift { from { transform: translate(-25px, -8px); } to { transform: translate(20px, 14px); } }
+@media (max-width: 740px) {
+  .cloud { opacity: .15; }
+  .cloud-west { bottom: 13%; }
+  .atmosphere canvas { mask-image: linear-gradient(90deg, #000b, #0005 40%, #0005 80%, #0009); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation: none; }
+  .atmosphere canvas { display: none; }
+}

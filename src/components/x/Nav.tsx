@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "@/content/site";
@@ -5,13 +6,13 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { id: "upstream", label: "Open source" },
+  { id: "work", label: "Work" },
   { id: "built", label: "Projects" },
   { id: "about", label: "About" },
-  { id: "work", label: "Work" },
   { id: "contact", label: "Contact" },
 ];
 
-export function Nav() {
+export function Nav({ paused, toggleMotion }: { paused: boolean; toggleMotion?: () => void }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -42,25 +43,32 @@ export function Nav() {
           </svg>
           {profile.name}
         </a>
-        <nav aria-label="Site" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-sm text-dim">
-            {links.map((l) => (
-              <li key={l.id}>
-                <a href={`#${l.id}`} className="transition-colors hover:text-bone">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <button
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="text-sm text-dim md:hidden"
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-5">
+          <nav aria-label="Site" className="hidden md:block">
+            <ul className="flex items-center gap-7 text-sm text-dim">
+              {links.map((l) => (
+                <li key={l.id}>
+                  <a href={`#${l.id}`} className="transition-colors hover:text-bone">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {toggleMotion && (
+            <button className="step" onClick={toggleMotion} aria-label={paused ? "Resume animation" : "Pause animation"} title={paused ? "Resume animation" : "Pause animation"}>
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+          )}
+          <button
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="text-sm text-dim md:hidden"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
       <AnimatePresence>
         {open && (
