@@ -35,7 +35,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex items-start justify-between p-4 md:p-6">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex items-start justify-between p-4 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-28 before:bg-gradient-to-b before:from-void/90 before:to-transparent md:p-6">
         <a href="#top" className="group pointer-events-auto block leading-none" aria-label="Arya Singh, back to top">
           <span className="display block text-[26px] md:text-[30px]">Arya</span>
           <span className="display block text-[26px] text-signal md:text-[30px]">Singh</span>

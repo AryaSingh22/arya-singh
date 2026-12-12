@@ -50,10 +50,10 @@ export function Hero({ ready }: { ready: boolean }) {
       {/* the name sits behind the chain, so blocks pass in front of it */}
       <div className="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center px-3 md:px-6">
         <motion.div style={{ x: left }}>
-          <Letters word="ARYA" ready={ready} delay={0.05} className="display text-[34vw] leading-[0.8] md:text-[26vw]" />
+          <Letters word="ARYA" ready={ready} delay={0.05} className="display text-[34vw] leading-[0.8] pt-[0.04em] pb-[0.1em] -mb-[0.1em] md:text-[26vw]" />
         </motion.div>
         <motion.div style={{ x: right }} className="self-end">
-          <Letters word="SINGH" ready={ready} delay={0.2} className="display text-[34vw] leading-[0.8] text-transparent [-webkit-text-stroke:1.5px_hsl(var(--bone)/0.5)] md:text-[26vw]" />
+          <Letters word="SINGH" ready={ready} delay={0.2} className="display text-[34vw] leading-[0.8] pt-[0.04em] pb-[0.1em] -mb-[0.1em] text-transparent [-webkit-text-stroke:1.5px_hsl(var(--bone)/0.5)] md:text-[26vw]" />
         </motion.div>
       </div>
 

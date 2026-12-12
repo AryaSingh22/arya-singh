@@ -38,7 +38,7 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="relative px-4 pt-32 md:px-6 md:pt-48">
       <p className="label mb-8">[01] About</p>
-      <h2 id="about-title" className="display max-w-[16ch] text-[12vw] md:text-[7.4vw]">
+      <h2 id="about-title" className="display text-[10.5vw] md:text-[7vw]">
         <WipeLines
           lines={[
             "I build the parts",
@@ -75,7 +75,7 @@ export function About() {
 
 export function NowStrip() {
   return (
-    <section aria-label="What I'm doing now" className="mt-32 -rotate-2 bg-signal py-4 text-void md:mt-48 md:py-6">
+    <section aria-label="What I'm doing now" className="relative -left-[5vw] mt-32 w-[110vw] -rotate-2 bg-signal py-4 text-void md:mt-48 md:py-6">
       <h2 className="sr-only">Now</h2>
       <Marquee
         items={now.map((n) => `Now: ${n}`)}
@@ -147,9 +147,9 @@ function MoreCard() {
   );
 }
 
-function Track({ x }: { x?: MotionValue<number> }) {
+function Track({ x, innerRef }: { x?: MotionValue<number>; innerRef?: React.Ref<HTMLDivElement> }) {
   return (
-    <motion.div style={x ? { x } : undefined} className="flex w-max gap-8 px-4 md:px-6">
+    <motion.div ref={innerRef} style={x ? { x } : undefined} className="flex w-max gap-8 px-4 md:px-6">
       {upstream.map((u, i) => (
         <PRCard key={u.repo + u.prs[0]} u={u} i={i} prev={i ? upstream[i - 1].prs[0] : undefined} />
       ))}
@@ -166,7 +166,7 @@ export function UpstreamSection() {
 
   useLayoutEffect(() => {
     const measure = () => {
-      if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth));
+      if (track.current) setDist(Math.max(0, track.current.offsetWidth - window.innerWidth));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -197,16 +197,14 @@ export function UpstreamSection() {
       {desktop ? (
         <div ref={wrap} style={{ height: `calc(100vh + ${dist}px)` }} className="relative">
           <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-            <div ref={track}>
-              <Track x={x} />
-            </div>
+            <Track x={x} innerRef={track} />
             <div className="mx-6 mt-10 h-px bg-line">
               <motion.div className="h-px bg-signal" style={{ width: bar }} />
             </div>
           </div>
         </div>
       ) : (
-        <div className="snap-x snap-mandatory overflow-x-auto pb-6 [scrollbar-width:none]" ref={track}>
+        <div className="snap-x snap-mandatory overflow-x-auto pb-6 [scrollbar-width:none]">
           <Track />
         </div>
       )}
@@ -230,6 +228,15 @@ function ProjectCard({ p, i, total, progress }: { p: (typeof projects)[number]; 
         )}
       >
         <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: dim }} />
+        <span
+          aria-hidden
+          className={cn(
+            "display pointer-events-none absolute -bottom-[0.06em] right-4 select-none text-[44vw] leading-none text-transparent md:right-8 md:text-[26vw]",
+            loud ? "[-webkit-text-stroke:1.5px_hsl(var(--void)/0.28)]" : "[-webkit-text-stroke:1px_hsl(var(--bone)/0.12)]",
+          )}
+        >
+          {String(i + 1).padStart(2, "0")}
+        </span>
         <div className="relative flex flex-wrap items-start justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em]">
           <span>
             {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
