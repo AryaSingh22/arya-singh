@@ -1,11 +1,11 @@
 // Coordinates in the head's local frame. Positive z points toward the viewer.
 type Point = [number, number, number];
 type Context = CanvasRenderingContext2D;
-const jade = "#5aab97";
-const deep = "#214e49";
+const jade = "#70d8b3";
+const deep = "#276962";
 const shadow = "#102b2b";
-const gold = "#d0ae71";
-const light = "#a3e1c3";
+const gold = "#ecc079";
+const light = "#b5fce1";
 const tau = Math.PI * 2;
 
 function ease(t: number) {
@@ -82,22 +82,27 @@ export function drawFlight(ctx: Context, w: number, h: number, elapsed: number) 
   const t = returning ? time - 21 : time;
   const near = returning ? 0 : ease((t-5)/7) - ease((t-15)/5);
   const look = returning ? 0 : ease((t-9)/3) - ease((t-15)/2.8);
-  const size = Math.min(w/940, h/640, 1.35);
-  const scale = (returning ? .48 : .64 + near*1.35) * Math.max(.64, size);
-  const edge = Math.min(.21, Math.max(.11, 148 / w));
+  const phone = w < 768;
+  const size = Math.min(w/1000, h/720, 1.14);
+  const scale = (returning ? .48 : .64 + near*1.35) * (phone ? Math.min(.58, w/760) : Math.max(.65, size));
+  const edge = phone ? .22 : Math.min(.18, Math.max(.085, 118 / w));
   const x = returning ? -0.08 + t*.106 :
     1.04 - (1.04-edge)*(1-Math.pow(1-Math.min(t/12,1),1.45)) - (edge + Math.min(.89, 625/w))*ease((t-15)/6);
   const y = returning ? .7 - .21*Math.sin(t*.45) :
     .31 + .16*Math.sin(t*.51) + near*.09 - .24*ease((t-15)/7);
   const lift = Math.sin(elapsed*1.5);
-  const headY = h*(y*(1-look)+.37*look) + lift*4;
+  // Keep the approach in the open strip below the introduction.
+  const approach = returning ? 0 : ease((t-6)/4) - ease((t-15)/5);
+  const hoverY = phone ? Math.min(.4, 122/h) : Math.min(.81, Math.max(.56, 607 / h));
+  const headY = h*(y*(1-approach)+hoverY*approach) + lift*4;
   ctx.clearRect(0,0,w,h);
   ctx.save();
   // Composite the silhouette as a whole, keeping overlapping scales opaque.
   const fade = ease(t/.85) * (1-ease((t-(returning ? 14 : 20))/.95));
-  ctx.canvas.style.opacity = String((.22 + .16*near)*fade);
+  ctx.canvas.style.opacity = String((.46 + .19*near)*fade);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
+  if (phone) { ctx.translate(w,0); ctx.scale(-1,1); }
   ctx.translate(x*w,headY);
   ctx.scale(returning ? -scale : scale,scale);
   // The spine recedes away from the eye when the dragon looks forward.
@@ -145,7 +150,7 @@ export function drawFlight(ctx: Context, w: number, h: number, elapsed: number) 
   ctx.restore();
 }
 
-export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: number }) {
+export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: number }, paused: boolean) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const ctx = context;
@@ -157,17 +162,18 @@ export function animateFlight(canvas: HTMLCanvasElement, elapsed: { current: num
     canvas.width = Math.round(width*dpr);
     canvas.height = Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawFlight(ctx,width,height,elapsed.current);
   }
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     if (now-previous < 1000/40) return;
-    elapsed.current += Math.min(.08,(now-previous)/1000);
+    if (previous) elapsed.current += Math.min(.08,(now-previous)/1000);
     previous = now;
     drawFlight(ctx,width,height,elapsed.current);
   }
   resize();
   window.addEventListener("resize",resize);
-  frame = requestAnimationFrame(tick);
+  if (!paused) frame = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener("resize",resize);

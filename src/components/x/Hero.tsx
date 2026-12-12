@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { useInView } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Github, GitPullRequest, Mail, MapPin } from "lucide-react";
 import { profile } from "@/content/site";
-import { canWebGL, useIST, useReducedMotion } from "./lib";
+import { canWebGL, useIST } from "./lib";
 import { height, PRS, scalePositions, spine, width } from "./dragon";
 
 const ChainScene = lazy(() => import("./ChainScene"));
@@ -16,18 +16,17 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 function SkySerpent({ paused }: { paused: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
-  const still = useReducedMotion();
   const [gl, setGl] = useState(false);
   const [ready, setReady] = useState(false);
   const [selected, select] = useState(0);
   const current = PRS[selected];
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setGl(canWebGL());
-  }, [still]);
+    if (!paused && !gl) setGl(canWebGL());
+  }, [paused, gl]);
 
   return (
     <figure className="mx-auto w-full max-w-[540px] min-w-0">
-      <div ref={stage} className="sky" data-ready={ready && !still} aria-label="Sky serpent with links to nine pull requests">
+      <div ref={stage} className="sky" data-ready={ready} aria-label="Sky serpent with links to nine pull requests">
         <svg viewBox="0 0 520 420" className="absolute inset-0 w-full" aria-hidden>
           <g stroke="currentColor" fill="none" className="text-signal/20">
             <circle cx="260" cy="210" r="190" strokeDasharray="1 6" />
@@ -42,7 +41,7 @@ function SkySerpent({ paused }: { paused: boolean }) {
             <path key={x} transform={`translate(${x} ${y})`} fill="#d6f9e7" d="M0-6L1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
           ))}
         </svg>
-        {gl && !still && (
+        {gl && (
           <SceneBoundary>
             <Suspense fallback={null}>
               <div className="absolute inset-0" data-scene>

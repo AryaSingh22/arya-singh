@@ -170,28 +170,26 @@
               radial-gradient(ellipse at 100% 72%, #142b2c55, transparent 45%);
 }
 .atmosphere canvas {
-  mask-image: linear-gradient(to right, black 8%, #0005 25%, #0004 72%, #000b 95%);
+  mask-image: linear-gradient(to right, black 8%, #0006 19%, #0005 72%, #000d 95%);
 }
 .cloud {
   position: absolute;
   width: clamp(280px, 38vw, 680px);
   mask-image: linear-gradient(90deg, black 15%, #0008 48%, transparent 97%);
-  opacity: .24;
-  animation: drift 29s ease-in-out infinite alternate;
+  opacity: .34;
+  animation: drift 11s ease-in-out -5s infinite alternate;
 }
 .cloud-north { top: 4%; left: -4%; }
 .cloud-east { top: 32%; right: -4%; scale: -1 1; }
 .cloud-west { bottom: 7%; left: -5%; }
 .cloud-south { bottom: -3%; right: -4%; scale: -.85 .85; }
-.cloud-east, .cloud-west { animation-duration: 37s; animation-direction: alternate-reverse; }
+.cloud-east, .cloud-west { animation-duration: 15s; animation-delay: -8s; animation-direction: alternate-reverse; }
 .atmosphere[data-paused="true"] .cloud { animation-play-state: paused; }
-@keyframes drift { from { transform: translate(-25px, -8px); } to { transform: translate(20px, 14px); } }
-@media (max-width: 740px) {
-  .cloud { opacity: .15; }
+@keyframes drift { from { transform: translate(-12%, -9%); } to { transform: translate(9%, 9%); } }
+@media (max-width: 767px) {
+  .cloud { opacity: .28; animation-duration: 8s; }
+  .cloud-north, .cloud-west { left: -30px; }
+  .cloud-east, .cloud-south { right: -30px; }
   .cloud-west { bottom: 13%; }
-  .atmosphere canvas { mask-image: linear-gradient(90deg, #000b, #0005 40%, #0005 80%, #0009); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cloud { animation: none; }
-  .atmosphere canvas { display: none; }
+  .atmosphere canvas { mask-image: linear-gradient(90deg, #0009, #0005 40%, #000e 79%, black); }
 }

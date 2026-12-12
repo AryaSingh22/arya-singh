@@ -24,7 +24,7 @@ export function useMedia(query: string, initial = false) {
   return match;
 }
 
-export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)");
+export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)", window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /** HH:MM in India, ticking every 20s. */
 export function useIST() {

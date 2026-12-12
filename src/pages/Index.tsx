@@ -6,9 +6,30 @@ import { Nav } from "@/components/x/Nav";
 import { SmoothScroll } from "@/components/x/SmoothScroll";
 import { About, Built, Contact, Stack, Upstream, Work } from "@/components/x/Sections";
 
+// Respect the OS setting unless the visitor chooses a different setting here.
+const motionKey = "portfolio:scene";
+
+function scenePreference() {
+  const query = new URLSearchParams(window.location.search).get("motion");
+  if (query === "on" || query === "off") return query;
+  try { return localStorage.getItem(motionKey); } catch { return null; }
+}
+
 const Index = () => {
-  const [paused, setPaused] = useState(false);
+  const [preference, setPreference] = useState(scenePreference);
   const reduced = useReducedMotion();
+  const paused = preference === "off" || (preference !== "on" && reduced);
+
+  function toggleMotion() {
+    const next = paused ? "on" : "off";
+    setPreference(next);
+    try { localStorage.setItem(motionKey, next); } catch { /* Session-only choice. */ }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("motion")) {
+      url.searchParams.delete("motion");
+      history.replaceState(history.state, "", url);
+    }
+  }
   return (
     <div className="relative isolate min-h-dvh overflow-x-clip">
       <a
@@ -17,9 +38,9 @@ const Index = () => {
       >
         Skip to content
       </a>
-      <Atmosphere paused={paused || reduced} />
+      <Atmosphere paused={paused} />
       <SmoothScroll />
-      <Nav paused={paused} toggleMotion={reduced ? undefined : () => setPaused(!paused)} />
+      <Nav paused={paused} toggleMotion={toggleMotion} />
       <main>
         <Hero paused={paused} />
         <Upstream />
