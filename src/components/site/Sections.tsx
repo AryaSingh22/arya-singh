@@ -54,7 +54,7 @@ export function Now() {
 export function Work() {
   return (
     <Section id="work" index={3} title="Work">
-      <ol className="group/list space-y-2">
+      <ol className="group/list space-y-10 lg:space-y-2">
         {work.map((job, i) => (
           <RevealItem
             key={job.org}
