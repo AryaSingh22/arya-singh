@@ -13,7 +13,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-function SkySerpent() {
+function SkySerpent({ paused }: { paused: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
   const still = useReducedMotion();
@@ -46,7 +46,7 @@ function SkySerpent() {
           <SceneBoundary>
             <Suspense fallback={null}>
               <div className="absolute inset-0" data-scene>
-                <ChainScene active={inView} stage={stage} onReady={() => setReady(true)} />
+                <ChainScene active={inView && !paused} stage={stage} onReady={() => setReady(true)} />
               </div>
             </Suspense>
           </SceneBoundary>
@@ -83,7 +83,7 @@ function SkySerpent() {
   );
 }
 
-export function Hero() {
+export function Hero({ paused }: { paused: boolean }) {
   const time = useIST();
   return (
     <section id="top" aria-labelledby="hero-title"
@@ -110,7 +110,7 @@ export function Hero() {
           <MapPin size={13} /> {profile.location} · {time} IST
         </p>
       </div>
-      <SkySerpent />
+      <SkySerpent paused={paused} />
     </section>
   );
 }

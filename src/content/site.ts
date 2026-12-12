@@ -32,8 +32,7 @@ export type Job = {
   period: string;
   role: string;
   org: string;
-  context: string;
-  points: string[];
+  summary: string;
   tags: string[];
 };
 
@@ -42,32 +41,21 @@ export const work: Job[] = [
     period: "Feb 2026 — Now",
     role: "Blockchain Engineer Intern",
     org: "BlockX",
-    context: "Cosmos SDK / Ethermint EVM",
-    points: [
-      "Build Cosmos SDK modules in Go, including x/resource and an x402 payment-protocol module that lets AI agents pay for services on-chain.",
-      "Test agent-driven transaction flows end to end on a Cosmos SDK / EVM hybrid chain: message paths, failure modes, edge cases.",
-      "Helped move validators from GCP to OpenMetal and extracted holder balances from chain state for an airdrop.",
-    ],
+    summary: "I build Cosmos SDK modules in Go, including x402 payments for AI agents. I test transactions across Cosmos and the EVM and helped move validators from GCP to OpenMetal.",
     tags: ["Go", "Cosmos SDK", "Ethermint", "x402"],
   },
   {
     period: "Sep 2025 — Feb 2026",
     role: "Blockchain Intern",
     org: "KrizPay",
-    context: "Crypto-to-INR payments",
-    points: [
-      "Worked through transaction flows, failure scenarios and contract behaviour for a crypto-to-INR off-ramp, mapping fund-management and integration risk across on-chain and off-chain parts.",
-    ],
+    summary: "I traced crypto-to-INR payments from smart contract to payout, mapping where transfers could fail and where funds could get stuck.",
     tags: ["Solidity", "Payments", "Risk analysis"],
   },
   {
     period: "Jul — Sep 2025",
     role: "Blockchain Developer",
     org: "Celestial Edge",
-    context: "DeFi security research",
-    points: [
-      "Studied DEX liquidity mechanics, flash-loan attack vectors and protocol vulnerabilities through adversarial analysis.",
-    ],
+    summary: "I studied how liquidity moves through decentralized exchanges and how flash loans can expose weaknesses in DeFi protocols.",
     tags: ["DeFi", "AMMs", "Security"],
   },
 ];
@@ -149,21 +137,21 @@ export type Media =
 
 export type Project = {
   name: string;
-  year: string;
+  description: string;
   kind: string;
   summary: string;
   stack: string[];
-  href?: string;
+  href: string;
   status?: string;
   demo?: { label: string; href: string };
-  media?: Media;
+  media: Media;
   shots?: { src: string; alt: string }[];
 };
 
 export const projects: Project[] = [
   {
     name: "Unsaid",
-    year: "2026",
+    description: "Prove you know your password without sending it to the server.",
     kind: "Zero-knowledge auth",
     summary:
       "Password login where the password never leaves the browser. Schnorr proofs and OPAQUE, a Rust core compiled to WebAssembly, an attack lab, and a migration path from existing bcrypt hashes.",
@@ -181,7 +169,7 @@ export const projects: Project[] = [
   },
   {
     name: "ThawGate",
-    year: "2026",
+    description: "Let holders unlock Solana tokens with a valid credential and freeze accounts after revocation.",
     kind: "Solana compliance",
     summary:
       "KYC and sanctions gates for Solana's Token ACL (sRFC 37). Holders unlock a regulated token with a valid credential and lose access when it's revoked, with no transfer hook, so the token still works in DeFi.",
@@ -204,7 +192,7 @@ export const projects: Project[] = [
   },
   {
     name: "ArbEngine Pro",
-    year: "2026",
+    description: "Find multi-hop arbitrage routes across Solana liquidity pools and submit trades through Jito.",
     kind: "MEV",
     summary:
       "Event-driven Solana arbitrage engine. Streams pool state, prices CPMM and CLMM pools locally, finds multi-hop cycles with a graph pathfinder and lands trades through Jito bundles. Circuit breakers and Prometheus metrics throughout.",
@@ -214,7 +202,7 @@ export const projects: Project[] = [
   },
   {
     name: "ERC-4337 Smart Wallet",
-    year: "2026",
+    description: "Use session keys, social recovery and sponsored transactions in an Ethereum smart wallet.",
     kind: "Account abstraction",
     summary:
       "Wallet on EntryPoint v0.7 with counterfactual CREATE2 deployment, social recovery, session keys, gasless transactions and UUPS upgrades. Built and tested with Foundry, Slither in CI.",
@@ -224,7 +212,7 @@ export const projects: Project[] = [
   },
   {
     name: "Cross-Chain ArbEngine",
-    year: "2026",
+    description: "Track price differences and monitor IBC relay health across seven Cosmos chains.",
     kind: "Cosmos / IBC",
     summary: "Arbitrage monitor and IBC relay dashboard built natively for the Cosmos ecosystem.",
     stack: ["TypeScript", "IBC", "Cosmos"],
@@ -233,7 +221,7 @@ export const projects: Project[] = [
   },
   {
     name: "Conclave",
-    year: "2026",
+    description: "A Cosmos SDK chain for autonomous agents to exchange sealed bids and settle trades.",
     kind: "Layer-1",
     summary:
       "A Cosmos SDK chain for a consensus-native sealed-bid exchange between autonomous agents. Determinism gate, spend commitments, BLS threshold cryptography, every architecture decision logged.",
