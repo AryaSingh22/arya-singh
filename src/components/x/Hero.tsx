@@ -75,7 +75,7 @@ export function Hero() {
           {gl === false && <ChainFallback />}
         </div>
         <figcaption className="mt-1 h-4 text-center font-mono text-[11px] text-faint" aria-hidden>
-          {hover ?? (gl ? "Each cube is one of my upstream PRs" : "")}
+          {hover ?? (gl ? "The glowing scales are my upstream PRs" : "")}
         </figcaption>
       </figure>
     </section>

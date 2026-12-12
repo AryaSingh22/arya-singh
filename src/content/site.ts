@@ -132,6 +132,11 @@ export const upstreamMore: { repo: string; pr: number }[] = [
   { repo: "near/nearcore", pr: 17139 },
 ];
 
+export type Media =
+  | { kind: "image"; src: string; alt: string; caption: string; light?: boolean }
+  | { kind: "video"; src: string; webm: string; poster: string; alt: string; caption: string }
+  | { kind: "diagram"; diagram: "arb" | "aa" | "ibc"; caption: string };
+
 export type Project = {
   name: string;
   year: string;
@@ -140,6 +145,8 @@ export type Project = {
   stack: string[];
   href?: string;
   status?: string;
+  media?: Media;
+  shots?: { src: string; alt: string }[];
 };
 
 export const projects: Project[] = [
@@ -152,15 +159,13 @@ export const projects: Project[] = [
     stack: ["Rust", "WASM", "Schnorr", "OPAQUE"],
     href: "https://github.com/AryaSingh22/Unsaid",
     status: "v0.1 · not yet audited",
-  },
-  {
-    name: "Conclave",
-    year: "2026",
-    kind: "Layer-1",
-    summary:
-      "A Cosmos SDK chain for a consensus-native sealed-bid exchange between autonomous agents. Determinism gate, spend commitments, BLS threshold cryptography, every architecture decision logged.",
-    stack: ["Go", "Cosmos SDK v0.50", "BLS threshold"],
-    status: "in development",
+    media: {
+      kind: "image",
+      src: "/work/unsaid-lab.webp",
+      alt: "Unsaid's attack lab: the legacy login request carries the password in plain text, the Unsaid request carries only a Schnorr commitment and response.",
+      caption: "From the attack lab: what each login actually sends.",
+      light: true,
+    },
   },
   {
     name: "ThawGate",
@@ -171,6 +176,18 @@ export const projects: Project[] = [
     stack: ["Rust", "Anchor", "Token-2022", "TypeScript"],
     href: "https://github.com/AryaSingh22/thawgate",
     status: "SDK + CLI on npm · devnet console",
+    media: {
+      kind: "video",
+      src: "/work/thawgate-demo.mp4",
+      webm: "/work/thawgate-demo.webm",
+      poster: "/work/thawgate-poster.webp",
+      alt: "ThawGate devnet console: a wallet without a credential is denied, a credentialed holder unlocks their own account, and the keeper freezes it again after the credential is revoked.",
+      caption: "Devnet console: denied, unlocked, then frozen again after a revoke.",
+    },
+    shots: [
+      { src: "/work/thawgate-decisions.webp", alt: "ThawGate Decisions tab listing each wallet's decision, reason code, credential and last thaw or freeze." },
+      { src: "/work/thawgate-issuer.webp", alt: "ThawGate Issuer tab with the form for setting up a gated stablecoin." },
+    ],
   },
   {
     name: "ArbEngine Pro",
@@ -180,6 +197,7 @@ export const projects: Project[] = [
       "Event-driven Solana arbitrage engine. Streams pool state, prices CPMM and CLMM pools locally, finds multi-hop cycles with a graph pathfinder and lands trades through Jito bundles. Circuit breakers and Prometheus metrics throughout.",
     stack: ["Rust", "Jito", "Jupiter", "Prometheus"],
     href: "https://github.com/AryaSingh22/ArbEngine-Pro",
+    media: { kind: "diagram", diagram: "arb", caption: "The pipeline, from the README." },
   },
   {
     name: "ERC-4337 Smart Wallet",
@@ -189,6 +207,7 @@ export const projects: Project[] = [
       "Wallet on EntryPoint v0.7 with counterfactual CREATE2 deployment, social recovery, session keys, gasless transactions and UUPS upgrades. Built and tested with Foundry, Slither in CI.",
     stack: ["Solidity", "Foundry", "ERC-4337"],
     href: "https://github.com/AryaSingh22/ERC-4337-Smart-Wallet",
+    media: { kind: "diagram", diagram: "aa", caption: "How a transaction flows, from the README." },
   },
   {
     name: "Cross-Chain ArbEngine",
@@ -197,6 +216,16 @@ export const projects: Project[] = [
     summary: "Arbitrage monitor and IBC relay dashboard built natively for the Cosmos ecosystem.",
     stack: ["TypeScript", "IBC", "Cosmos"],
     href: "https://github.com/AryaSingh22/Cross-Chain-ArbEngine",
+    media: { kind: "diagram", diagram: "ibc", caption: "Architecture, from the README." },
+  },
+  {
+    name: "Conclave",
+    year: "2026",
+    kind: "Layer-1",
+    summary:
+      "A Cosmos SDK chain for a consensus-native sealed-bid exchange between autonomous agents. Determinism gate, spend commitments, BLS threshold cryptography, every architecture decision logged.",
+    stack: ["Go", "Cosmos SDK v0.50", "BLS threshold"],
+    status: "in development",
   },
 ];
 
