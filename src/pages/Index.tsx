@@ -1,33 +1,37 @@
-import Navigation from '@/components/Portfolio/Navigation';
-import ThreeDHero from '@/components/Portfolio/ThreeDHero';
-import AboutSection from '@/components/Portfolio/AboutSection';
-import ProjectsSection from '@/components/Portfolio/ProjectsSection';
-import GasOptimizationLab from '@/components/Portfolio/GasOptimizationLab';
-import TechStackSection from '@/components/Portfolio/TechStackSection';
-import ExperienceSection from '@/components/Portfolio/ExperienceSection';
-import ContactSection from '@/components/Portfolio/ContactSection';
-import Footer from '@/components/Portfolio/Footer';
+import { sections } from "@/content/site";
+import { Sidebar } from "@/components/site/Sidebar";
+import { useActiveSection } from "@/components/site/hooks";
+import { About, Built, Colophon, Contact, Now, Stack, UpstreamSection, Work } from "@/components/site/Sections";
+
+const ids = sections.map((s) => s.id);
 
 const Index = () => {
+  const active = useActiveSection(ids);
   return (
-    <div className="min-h-screen bg-neutral-950">
-      <Navigation />
-      <main>
-        <section id="hero">
-          <ThreeDHero
-            title="Arya Singh"
-            subtitle="EVM Smart Contract Architect"
-            description="Specializing in raw Solidity engineering, hyper gas-optimized EVM memory compilation, and rigorous automated security testing protocols. Deployed across DeFi protocols, decentralized exchanges, and paymaster account abstractions."
-          />
-        </section>
-        <AboutSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <GasOptimizationLab />
-        <TechStackSection />
-        <ContactSection />
-      </main>
-      <Footer />
+    <div className="grain min-h-dvh">
+      <a
+        href="#about"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto max-w-screen-xl px-6 md:px-12 lg:px-20">
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div className="pt-16 lg:pt-0">
+            <Sidebar active={active} />
+          </div>
+          <main className="pt-8 lg:pt-12">
+            <About />
+            <Now />
+            <Work />
+            <UpstreamSection />
+            <Built />
+            <Stack />
+            <Contact />
+            <Colophon />
+          </main>
+        </div>
+      </div>
     </div>
   );
 };

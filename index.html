@@ -3,32 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arya Singh - Full-Stack Developer & Blockchain Engineer</title>
-    <meta name="description" content="Full-Stack Developer specializing in React, Node.js, and Blockchain technologies. Creating premium digital experiences with cutting-edge solutions." />
+    <title>Arya Singh · Protocol & smart-contract engineer</title>
+    <meta name="description" content="Arya Singh works below the dApp layer: Cosmos SDK and cosmos-evm chain code, Solana programs in Rust, Solidity, and zero-knowledge auth. Upstream PRs to cosmos/evm, Agave and RustCrypto." />
     <meta name="author" content="Arya Singh" />
-    <meta name="keywords" content="Full-Stack Developer, Blockchain Engineer, React Developer, Web3, DeFi, TypeScript, Node.js" />
-    
+    <meta name="theme-color" content="#f4f2ee" />
+    <link rel="canonical" href="https://arya-singh-phi.vercel.app/" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <meta property="og:title" content="Arya Singh - Full-Stack Developer & Blockchain Engineer" />
-    <meta property="og:description" content="Full-Stack Developer specializing in React, Node.js, and Blockchain technologies. Creating premium digital experiences with cutting-edge solutions." />
+    <meta property="og:title" content="Arya Singh · Protocol & smart-contract engineer" />
+    <meta property="og:description" content="Cosmos SDK, Solana and EVM, below the dApp layer. Upstream work on cosmos/evm, Agave and RustCrypto." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://aryasingh.dev" />
-    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:url" content="https://arya-singh-phi.vercel.app/" />
+    <meta property="og:image" content="https://arya-singh-phi.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content="@aryasinghdev" />
-    <meta name="twitter:title" content="Arya Singh - Full-Stack Developer & Blockchain Engineer" />
-    <meta name="twitter:description" content="Full-Stack Developer specializing in React, Node.js, and Blockchain technologies." />
-    <meta name="twitter:image" content="/og-image.jpg" />
+    <meta name="twitter:creator" content="@ARYA_SINGH_BAIS" />
+    <meta name="twitter:title" content="Arya Singh · Protocol & smart-contract engineer" />
+    <meta name="twitter:description" content="Cosmos SDK, Solana and EVM, below the dApp layer." />
+    <meta name="twitter:image" content="https://arya-singh-phi.vercel.app/og-image.png" />
+
+    <!-- Set the theme before first paint so there is no flash -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+            document.documentElement.classList.add("dark");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#100f0e");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
     <div id="root"></div>
+    <noscript>Arya Singh, protocol and smart-contract engineer. GitHub: github.com/AryaSingh22</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
