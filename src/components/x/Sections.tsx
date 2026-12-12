@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { about, alsoBuilt, education, now, profile, projects, stack, upstream, upstreamMore, work } from "@/content/site";
 import { easeOut, useIST } from "./lib";
+import { ProjectMedia } from "./ProjectMedia";
 import { cn } from "@/lib/utils";
 
 function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -128,31 +129,39 @@ export function Upstream() {
 export function Built() {
   return (
     <Section id="built" title="Projects">
-      <div className="grid gap-4 md:grid-cols-2">
-        {projects.map((p, i) => (
-          <Reveal key={p.name} delay={(i % 2) * 0.05} className="h-full">
-            <article className="flex h-full flex-col rounded-xl border border-line bg-slab/40 p-6 transition-colors duration-300 hover:border-bone/25">
-              <p className="font-mono text-[11px] text-faint">
-                {p.kind} · {p.year}
-              </p>
-              <h3 className="mt-3 text-lg font-medium tracking-tight">{p.name}</h3>
-              <p className="mt-2 flex-1 text-[14px] leading-relaxed text-dim">{p.summary}</p>
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {p.stack.map((s) => (
-                  <span key={s} className="chip">
-                    {s}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4 text-[13px]">
-                <span className={cn("font-mono text-[11px]", p.status ? "text-signal/80" : "text-faint")}>{p.status ?? ""}</span>
-                {p.href ? (
-                  <a href={p.href} target="_blank" rel="noreferrer" className="shrink-0 text-dim transition-colors hover:text-bone">
-                    Code ↗
-                  </a>
-                ) : (
-                  <span className="shrink-0 text-faint">Private for now</span>
-                )}
+      <div className="divide-y divide-line border-y border-line">
+        {projects.map((p) => (
+          <Reveal key={p.name}>
+            <article
+              className={cn(
+                "grid gap-6 py-10 md:gap-10",
+                p.media ? "md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)]",
+              )}
+            >
+              {p.media && <ProjectMedia m={p.media} shots={p.shots} />}
+              <div className="flex flex-col">
+                <p className="font-mono text-[11px] text-faint">
+                  {p.kind} · {p.year}
+                </p>
+                <h3 className="mt-3 text-lg font-medium tracking-tight">{p.name}</h3>
+                <p className="mt-2 max-w-prose text-[14px] leading-relaxed text-dim">{p.summary}</p>
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {p.stack.map((s) => (
+                    <span key={s} className="chip">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-line pt-4 text-[13px] md:mt-auto">
+                  <span className={cn("font-mono text-[11px]", p.status ? "text-signal/80" : "text-faint")}>{p.status ?? ""}</span>
+                  {p.href ? (
+                    <a href={p.href} target="_blank" rel="noreferrer" className="shrink-0 text-dim transition-colors hover:text-bone">
+                      Code ↗
+                    </a>
+                  ) : (
+                    <span className="shrink-0 text-faint">Private for now</span>
+                  )}
+                </div>
               </div>
             </article>
           </Reveal>
