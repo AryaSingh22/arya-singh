@@ -29,9 +29,10 @@ function Clouds() {
 
 export function Atmosphere({ paused }: { paused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const elapsed = useRef(0);
+  // Start on the approach, so even the still frame shows the dragon.
+  const elapsed = useRef(10);
   useEffect(() => {
-    if (!paused && canvas.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return animateFlight(canvas.current, elapsed);
+    if (canvas.current) return animateFlight(canvas.current, elapsed, paused);
   }, [paused]);
 
   return (

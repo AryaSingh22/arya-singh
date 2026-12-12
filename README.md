@@ -8,7 +8,7 @@ Protocol and smart-contract engineering across Cosmos SDK, Solana and the EVM.
 
 Work appears before Projects. Each project opens a detail dialog with its media, technical summary and links.
 
-The background dragon approaches, hovers and returns across the screen on a 36-second loop. The pause control stops both dragons and the clouds. Reduced motion keeps the still hero and clouds. The flight path and head projection live in `src/components/x/flight.ts`, with the cloud artwork in `Atmosphere.tsx`.
+The background dragon approaches, hovers and returns across the screen on a 36-second loop. The pause control stops both dragons and the clouds. Reduced motion starts with a still dragon and clouds. Use Play scene to opt into animation. The header control remembers the choice in this browser. Append `?motion=on` to preview the moving scene without changing the saved preference. The flight path and head projection live in `src/components/x/flight.ts`, with the cloud artwork in `Atmosphere.tsx`.
 
 ## Run locally
 
