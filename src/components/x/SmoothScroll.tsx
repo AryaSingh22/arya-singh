@@ -6,7 +6,7 @@ import { getLenis, setLenis } from "./lenis";
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2 });
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, touchMultiplier: 1.2 });
     setLenis(lenis);
     let raf = 0;
     const loop = (t: number) => {
@@ -24,7 +24,7 @@ export function SmoothScroll() {
       if (!el) return;
       e.preventDefault();
       // wait a frame so a closing menu can hand scrolling back first
-      requestAnimationFrame(() => getLenis()?.scrollTo(el, { duration: 1.4, force: true }));
+      requestAnimationFrame(() => getLenis()?.scrollTo(el, { duration: 1.1, offset: id ? -64 : 0, force: true }));
       history.replaceState(null, "", `#${id}`);
     };
     document.addEventListener("click", onClick);
