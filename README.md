@@ -30,7 +30,7 @@ npm run preview
 
 ## Update the site
 
-- Edit `src/content/site.ts` for the profile, projects, work history and upstream pull requests. The list is curated. Check GitHub before setting `merged: true`.
+- Edit `src/content/site.ts` for the profile, projects, work history and upstream pull requests. The list is curated. Check each pull request on GitHub and set its `status` to `merged`, `open` or `closed`.
 - Update the career timeline in `src/content/milestones.ts`. Keep it in chronological order. The dragon scales and the complete timeline use the same entries.
 - The React Three Fiber scene loads separately. The model lives in `src/components/x/serpentMesh.ts`. The spine and link coordinates share the 520 × 420 frame in `dragon.ts`.
 - When changing the silhouette, refresh `public/work/serpent.webp` from a transparent render of the resting mesh without the link overlays. The site uses that frame while loading and without WebGL 2.

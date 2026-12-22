@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, ArrowUpRight, Fingerprint, Layers, Network, Snowflake, Wallet, X, ChevronDown, GitMerge, GitPullRequest } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Fingerprint, Layers, Network, Snowflake, Wallet, X, ChevronDown, GitMerge, GitPullRequest, GitPullRequestClosed } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { about, alsoBuilt, education, now, profile, type Project, projects, stack, upstream, work } from "@/content/site";
@@ -73,6 +73,12 @@ export function About() {
 
 /* ---------- Upstream ---------- */
 
+const prStatus = {
+  merged: { label: "Merged", Icon: GitMerge, tone: "text-signal" },
+  open: { label: "Open", Icon: GitPullRequest, tone: "text-dim" },
+  closed: { label: "Closed", Icon: GitPullRequestClosed, tone: "text-faint" },
+};
+
 export function Upstream() {
   const [expanded, setExpanded] = useState(false);
   const featured = 5;
@@ -85,22 +91,25 @@ export function Upstream() {
         </a>
       </div>
       <ul id="pull-requests" className="mt-5 divide-y divide-line border-y border-line">
-        {upstream.slice(0, expanded ? upstream.length : featured).map(({ repo, pr, merged, what }) => (
+        {upstream.slice(0, expanded ? upstream.length : featured).map(({ repo, pr, status, what }) => {
+          const { label, Icon, tone } = prStatus[status];
+          return (
           <li key={repo + pr}>
             <a href={`https://github.com/${repo}/pull/${pr}`} target="_blank" rel="noreferrer"
               className="group grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 py-5 lg:grid-cols-[250px_1fr_auto]">
               <span className="flex min-w-0 items-center gap-2 font-mono text-[13px]">
-                {merged ? <GitMerge size={16} className="shrink-0 text-signal" /> : <GitPullRequest size={16} className="shrink-0 text-dim" />}
+                <Icon size={16} className={`shrink-0 ${tone}`} aria-hidden />
                 <span className="break-words">{repo} <span className="text-dim">#{pr}</span></span>
               </span>
               <span className="col-span-2 text-[15px] leading-relaxed text-dim group-hover:text-bone lg:col-span-1">{what}</span>
               <span className="col-start-2 row-start-1 flex items-center gap-3 text-faint group-hover:text-signal lg:col-start-auto lg:row-start-auto">
-                {merged && <span className="font-mono text-xs text-signal">Merged</span>}
+                <span className={`font-mono text-xs ${tone}`}>{label}</span>
                 <ArrowUpRight size={16} />
               </span>
             </a>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <button className="mt-5 flex items-center gap-2 py-2 text-sm text-dim hover:text-signal" aria-expanded={expanded}
         aria-controls="pull-requests" onClick={() => setExpanded(!expanded)}>

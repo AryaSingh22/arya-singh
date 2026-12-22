@@ -88,8 +88,9 @@ export function Hero() {
         <h1 id="hero-title" className="mt-6 text-[clamp(3.25rem,5.6vw,4.75rem)] font-medium leading-[1.04] tracking-[-0.055em]">
           {profile.name}
         </h1>
-        <p className="mt-3 text-lg tracking-tight text-bone/90 lg:text-2xl">{profile.role}</p>
-        <p className="mt-5 max-w-[45ch] text-[15px] leading-[1.7] text-dim lg:text-base">{profile.line}</p>
+        <p className="mt-3 text-base tracking-tight text-dim lg:text-lg">{profile.role}</p>
+        <p className="mt-6 max-w-[26ch] text-balance text-[22px] leading-[1.3] tracking-[-0.015em] lg:text-[27px]">{profile.headline}</p>
+        <p className="mt-4 max-w-[45ch] text-[15px] leading-[1.7] text-dim lg:text-base">{profile.line}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={`mailto:${profile.email}`} className="hero-button bg-signal text-void hover:bg-bone">
             <Mail size={16} /> Email me
