@@ -4,11 +4,9 @@
 
 Protocol and smart-contract engineering across Cosmos SDK, Solana and the EVM.
 
-![The green dragon from the portfolio](public/work/serpent.webp)
+![The dragon roaring over storm clouds, from the top of the portfolio](public/dragon/hero-storm.webp)
 
-Work appears before Projects. Each project opens a detail dialog with its media, technical summary and links.
-
-A storm dragon flies behind the page over a moonlit sea of cloud. He changes mood from pass to pass: chill, distant, furious, or hunting, when he comes straight at the screen. He keeps his distance and fades back while someone is reading the middle of the page. The dragons and clouds animate automatically. The sky, the clouds and the moods live in `src/components/x/storm.ts`. Each mood is a list of stops with its own speed, so edit `runs` and `order` there to change how he flies.
+The page is a set of paper panels on a night sky, with one inked dragon flying behind and between them. Near the top, visitors can crash one of three real cases and then apply the merged fix. The dragon answers: he roars and dives while it's crashing, and settles once it's fixed.
 
 ## Run locally
 
@@ -30,8 +28,20 @@ npm run preview
 
 ## Update the site
 
-- Edit `src/content/site.ts` for the profile, projects, work history and upstream pull requests. The list is curated. Check each pull request on GitHub and set its `status` to `merged`, `open` or `closed`.
-- Update the career timeline in `src/content/milestones.ts`. Keep it in chronological order. The dragon scales and the complete timeline use the same entries.
-- Both dragons share one model, built in code by `src/components/x/sculpt.ts` and bent and drawn by `beast.ts` in flat cel colours with an ink outline. His colours are in `coats` there. `forge.ts` builds it in a worker, along with the cloud noise from `vapour.ts`. The hero scene loads separately, and its spine and link coordinates share the 520 × 420 frame in `dragon.ts`.
-- When changing the silhouette, refresh `public/work/serpent.webp` from a transparent render of the resting mesh without the link overlays. The site uses that frame while loading and without WebGL 2. The dragon also appears in `public/og-image.png`.
+- Edit `src/content/site.ts` for the profile, projects, work history and pull requests. Check each pull request on GitHub and set its `status` to `merged`, `open` or `closed`. The page shows the first six.
+- Edit `src/content/cases.ts` for the crash-and-fix cases. Each one replays a merged pull request, so keep the code true to its diff.
+- Add or move panels in `src/pages/Index.tsx`. The blocks are in `src/components/x/modules.tsx`. A `Row` holds any mix of them. `span` sets a panel's share of the row, and `min` is the width in pixels below which it wraps.
 - Keep project screenshots, recordings and posters under `public/work/`. The project diagrams live in `src/components/x/ProjectMedia.tsx`.
+
+## The dragon
+
+Everything he does is set in `src/components/x/sets.ts`: where the moon and clouds sit in each scene, and each flight as a list of places with a speed. Places are in the pixels of that scene's still picture.
+
+- `pilot.ts` flies him along those places, and his body follows wherever his head has been.
+- `sculpt.ts` builds his shape in code, and `beast.ts` bends and inks him.
+- `clouds.ts` paints the clouds. `forge.ts` runs that and the sculpting in a worker.
+- `stage.ts` draws the sky, clouds and dragon off screen and hands each finished frame to the page. Only scenes on screen are drawn, and it draws fewer pixels if a device can't keep up.
+
+The live scenes load after the page. Until then, in browsers without WebGL 2 or OffscreenCanvas, or when a visitor pauses him, the still pictures in `public/dragon/` stand in. If you change how a scene opens, export new stills to match. He also appears in `public/og-image.png`.
+
+He moves for everyone, and the button in the header pauses him. For visitors who ask for less motion he flies slower, nothing shakes or flashes, and he only comes up close after they press Crash it.

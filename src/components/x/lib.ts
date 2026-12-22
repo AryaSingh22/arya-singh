@@ -1,39 +1,23 @@
 import { useEffect, useState } from "react";
 
-export const easeOut = [0.16, 1, 0.3, 1] as const;
-
-/** True when the browser can create a WebGL context. */
+/** True when the browser can draw WebGL 2 off screen and hand over the picture. */
 export function canWebGL(): boolean {
   try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2"));
+    return !!new OffscreenCanvas(1, 1).getContext("webgl2") && "ImageBitmapRenderingContext" in window;
   } catch {
     return false;
   }
 }
 
-export function useMedia(query: string, initial = false) {
-  const [match, setMatch] = useState(initial);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setMatch(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, [query]);
-  return match;
-}
+const gentle = "(prefers-reduced-motion: reduce)";
 
-export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)", window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-/** HH:MM in India, ticking every 20s. */
-export function useIST() {
-  const fmt = () =>
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date());
-  const [t, setT] = useState(fmt);
+export function useReducedMotion() {
+  const [match, setMatch] = useState(() => window.matchMedia(gentle).matches);
   useEffect(() => {
-    const id = setInterval(() => setT(fmt()), 20_000);
-    return () => clearInterval(id);
+    const media = window.matchMedia(gentle);
+    const on = () => setMatch(media.matches);
+    media.addEventListener("change", on);
+    return () => media.removeEventListener("change", on);
   }, []);
-  return t;
+  return match;
 }

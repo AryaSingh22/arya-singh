@@ -8,17 +8,18 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Geist Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ['"Geist Mono Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ['"Dela Gothic One"', '"Arial Black"', "sans-serif"],
+        sans: ['"Zen Kaku Gothic New"', '"Segoe UI"', "system-ui", "sans-serif"],
+        mono: ['"M PLUS 1 Code Variable"', "ui-monospace", "Consolas", "monospace"],
       },
       colors: {
-        void: "hsl(var(--void))",
-        slab: "hsl(var(--slab))",
-        bone: "hsl(var(--bone))",
-        dim: "hsl(var(--dim))",
-        faint: "hsl(var(--faint))",
-        line: "hsl(var(--line))",
-        signal: "hsl(var(--signal))",
+        night: "hsl(var(--night))",
+        paper: "hsl(var(--paper))",
+        tint: "hsl(var(--tint))",
+        ink: "hsl(var(--ink))",
+        mute: "hsl(var(--mute))",
+        gold: "hsl(var(--gold))",
+        alarm: "hsl(var(--alarm))",
         // shadcn tokens, kept so the ui/ primitives still render
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

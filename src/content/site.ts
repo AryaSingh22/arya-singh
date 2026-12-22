@@ -4,29 +4,24 @@
 export const profile = {
   name: "Arya Singh",
   role: "Protocol & smart-contract engineer",
-  chains: ["Cosmos SDK", "Solana", "EVM"],
   headline: "I find and fix the failures that crash nodes and break transactions.",
-  line: "I work in Go, Rust and Solidity, on Cosmos SDK modules, Solana programs and EVM precompiles.",
-  location: "India",
-  timeZone: "Asia/Kolkata",
   email: "singharya2209@gmail.com",
   links: [
-    { label: "GitHub", href: "https://github.com/AryaSingh22", handle: "AryaSingh22" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/arya-singh-322757257/", handle: "in/arya-singh" },
-    { label: "X", href: "https://x.com/ARYA_SINGH_BAIS", handle: "@ARYA_SINGH_BAIS" },
+    { label: "GitHub", href: "https://github.com/AryaSingh22" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/arya-singh-322757257/" },
+    { label: "X", href: "https://x.com/ARYA_SINGH_BAIS" },
   ],
 };
 
-export const about = [
-  "At BlockX I work on Cosmos SDK modules and test how transactions move through a chain that also runs the EVM. Outside work, I build tools for token access and password authentication.",
-  "I usually start with a test that reproduces the failure. Then I keep the patch small and write down why it works.",
-];
+export const approach = "I usually start with a test that reproduces the failure. Then I keep the patch small and write down why it works.";
+
+export const education = "B.Tech, Computer Science & Engineering, IIIT Bhubaneswar, 2022 to 2026";
 
 export const now = [
-  "working on gas accounting for cosmos/evm precompiles",
-  "building Unsaid so users can sign in without sending a password",
-  "shipping ThawGate (KYC gates for Solana's Token ACL)",
-  "tuning ArbEngine Pro, my Solana arbitrage engine",
+  "Working on gas accounting for cosmos/evm precompiles",
+  "Building Unsaid so users can sign in without sending a password",
+  "Shipping ThawGate, KYC gates for Solana’s Token ACL",
+  "Tuning ArbEngine Pro, my Solana arbitrage engine",
 ];
 
 export type Job = {
@@ -34,36 +29,32 @@ export type Job = {
   role: string;
   org: string;
   summary: string;
-  tags: string[];
 };
 
 export const work: Job[] = [
   {
-    period: "Feb 2026 — Now",
+    period: "Feb 2026 to now",
     role: "Blockchain Engineer Intern",
     org: "BlockX",
     summary: "I build Cosmos SDK modules in Go, including x402 payments for AI agents. I test transactions across Cosmos and the EVM and helped move validators from GCP to OpenMetal.",
-    tags: ["Go", "Cosmos SDK", "Ethermint", "x402"],
   },
   {
-    period: "Sep 2025 — Feb 2026",
+    period: "Sep 2025 to Feb 2026",
     role: "Blockchain Intern",
     org: "KrizPay",
     summary: "I traced crypto-to-INR payments from smart contract to payout, mapping where transfers could fail and where funds could get stuck.",
-    tags: ["Solidity", "Payments", "Risk analysis"],
   },
   {
-    period: "Jul — Sep 2025",
+    period: "Jul to Sep 2025",
     role: "Blockchain Developer",
     org: "Celestial Edge",
     summary: "I studied how liquidity moves through decentralized exchanges and how flash loans can expose weaknesses in DeFi protocols.",
-    tags: ["DeFi", "AMMs", "Security"],
   },
 ];
 
 export type Upstream = { repo: string; pr: number; what: string; status: "merged" | "open" | "closed" };
 
-// The first five show before "View all". Keep merged work first, then open, then closed without merging.
+// The table shows the first six. Keep merged work first, then open, then closed without merging.
 export const upstream: Upstream[] = [
   {
     repo: "cosmos/evm", pr: 1348, status: "merged",
@@ -132,52 +123,52 @@ export const upstream: Upstream[] = [
 ];
 
 export type Media =
-  | { kind: "image"; src: string; alt: string; caption: string; light?: boolean }
+  | { kind: "image"; src: string; alt: string; caption: string; }
   | { kind: "video"; src: string; webm: string; poster: string; alt: string; caption: string }
   | { kind: "diagram"; diagram: "arb" | "aa" | "ibc" | "conclave"; caption: string };
 
 export type Project = {
   name: string;
   description: string;
-  kind: string;
   summary: string;
   stack: string[];
   href: string;
   status?: string;
   demo?: { label: string; href: string };
   media: Media;
+  /** Show the media on the card as well as in the details. */
+  picture?: boolean;
   shots?: { src: string; alt: string }[];
 };
 
 export const projects: Project[] = [
   {
     name: "Unsaid",
-    description: "Prove you know your password without sending it to the server.",
-    kind: "Zero-knowledge auth",
+    description: "Prove you know your password without sending it to the server. A Rust core compiled to WebAssembly, with an attack lab and a way to move over from bcrypt.",
     summary:
       "Password login where the password never leaves the browser. Schnorr proofs and OPAQUE, a Rust core compiled to WebAssembly, an attack lab, and a migration path from existing bcrypt hashes.",
     stack: ["Rust", "WASM", "Schnorr", "OPAQUE"],
     href: "https://github.com/AryaSingh22/Unsaid",
-    status: "v0.1.0 · unaudited",
-    demo: { label: "Release", href: "https://github.com/AryaSingh22/Unsaid/releases/tag/v0.1.0" },
+    status: "Unaudited",
+    demo: { label: "v0.1.0 release", href: "https://github.com/AryaSingh22/Unsaid/releases/tag/v0.1.0" },
+    picture: true,
     media: {
       kind: "image",
       src: "/work/unsaid-lab.webp",
       alt: "Unsaid's attack lab: the legacy login request carries the password in plain text, the Unsaid request carries only a Schnorr commitment and response.",
       caption: "From the attack lab: what each login actually sends.",
-      light: true,
     },
   },
   {
     name: "ThawGate",
-    description: "Let holders unlock Solana tokens with a valid credential and freeze accounts after revocation.",
-    kind: "Solana compliance",
+    description: "Let holders unlock Solana tokens with a valid credential, and freeze accounts after it’s revoked.",
     summary:
       "KYC and sanctions gates for Solana's Token ACL (sRFC 37). Holders unlock a regulated token with a valid credential and lose access when it's revoked, with no transfer hook, so the token still works in DeFi.",
     stack: ["Rust", "Anchor", "Token-2022", "TypeScript"],
     href: "https://github.com/AryaSingh22/thawgate",
-    status: "Devnet only · unaudited",
-    demo: { label: "Console", href: "https://aryasingh22.github.io/thawgate/console/" },
+    status: "Devnet only, unaudited",
+    demo: { label: "Open the console", href: "https://aryasingh22.github.io/thawgate/console/" },
+    picture: true,
     media: {
       kind: "video",
       src: "/work/thawgate-demo.mp4",
@@ -194,7 +185,6 @@ export const projects: Project[] = [
   {
     name: "ArbEngine Pro",
     description: "Find multi-hop arbitrage routes across Solana liquidity pools and submit trades through Jito.",
-    kind: "MEV",
     summary:
       "Event-driven Solana arbitrage engine. Streams pool state, prices CPMM and CLMM pools locally, finds multi-hop cycles with a graph pathfinder and lands trades through Jito bundles. Circuit breakers and Prometheus metrics throughout.",
     stack: ["Rust", "Jito", "Jupiter", "Prometheus"],
@@ -203,8 +193,7 @@ export const projects: Project[] = [
   },
   {
     name: "ERC-4337 Smart Wallet",
-    description: "Use session keys, social recovery and sponsored transactions in an Ethereum smart wallet.",
-    kind: "Account abstraction",
+    description: "Session keys, social recovery and sponsored transactions in an Ethereum smart wallet.",
     summary:
       "Wallet on EntryPoint v0.7 with counterfactual CREATE2 deployment, social recovery, session keys, gasless transactions and UUPS upgrades. Built and tested with Foundry, Slither in CI.",
     stack: ["Solidity", "Foundry", "ERC-4337"],
@@ -214,7 +203,6 @@ export const projects: Project[] = [
   {
     name: "Cross-Chain ArbEngine",
     description: "Track price differences and monitor IBC relay health across seven Cosmos chains.",
-    kind: "Cosmos / IBC",
     summary: "Arbitrage monitor and IBC relay dashboard built natively for the Cosmos ecosystem.",
     stack: ["TypeScript", "IBC", "Cosmos"],
     href: "https://github.com/AryaSingh22/Cross-Chain-ArbEngine",
@@ -222,8 +210,7 @@ export const projects: Project[] = [
   },
   {
     name: "Conclave",
-    description: "A Cosmos SDK chain for autonomous agents to exchange sealed bids and settle trades.",
-    kind: "Layer-1",
+    description: "A Cosmos SDK chain where autonomous agents exchange sealed bids and settle trades.",
     summary:
       "A Cosmos SDK chain for a consensus-native sealed-bid exchange between autonomous agents. Determinism gate, spend commitments, BLS threshold cryptography, every architecture decision logged.",
     stack: ["Go", "Cosmos SDK v0.50", "BLS threshold"],
@@ -233,26 +220,10 @@ export const projects: Project[] = [
   },
 ];
 
-export const alsoBuilt = [
-  { name: "Solana Stablecoin Standard", href: "https://github.com/AryaSingh22/solana-stablecoin-standard", note: "Token-2022, SDK and CLI" },
-  { name: "Medical Patients Record System", href: "https://github.com/AryaSingh22/Medical-Patients-Record-System", note: "encrypted IPFS, RBAC, audit log" },
-  { name: "The Flash Loan", href: "https://github.com/AryaSingh22/The-Flash-Loan", note: "flash-loan strategy framework" },
-  { name: "SubZero Protocol", href: "https://github.com/AryaSingh22/SubZero-Protocol", note: "ERC-4337 gasless subscriptions" },
-  { name: "ResearchDAO", href: "https://github.com/AryaSingh22/ResearchDAO-Governance-DApp", note: "quadratic voting, NFT membership" },
-  { name: "TenderChain", href: "https://github.com/AryaSingh22/TenderChain", note: "procurement transparency" },
-  { name: "Decentralized Escrow", href: "https://github.com/AryaSingh22/Decentralized-Escrow-Smart-Contract", note: "dispute resolution, no external libs" },
+export const tools = [
+  { name: "Cosmos", list: "Go, Cosmos SDK v0.50, CometBFT, cosmos-evm, IBC" },
+  { name: "Solana", list: "Rust, Anchor, Token-2022 and Token ACL, Jito bundles, Jupiter" },
+  { name: "EVM", list: "Solidity, Foundry, Hardhat, ERC-4337, ethers.js" },
+  { name: "Crypto", list: "Schnorr, OPAQUE, BLS threshold, SLH-DSA, WebAssembly" },
+  { name: "Also", list: "TypeScript, React and Next.js, Python, Docker, Prometheus" },
 ];
-
-export const stack = [
-  { chain: "Cosmos", tools: ["Go", "Cosmos SDK v0.50", "CometBFT", "cosmos-evm / Ethermint", "IBC"] },
-  { chain: "Solana", tools: ["Rust", "Anchor", "Token-2022 & Token ACL", "Jito bundles", "Jupiter"] },
-  { chain: "EVM", tools: ["Solidity", "Foundry", "Hardhat", "ERC-4337", "ethers.js"] },
-  { chain: "Crypto", tools: ["Schnorr", "OPAQUE", "BLS threshold", "SLH-DSA", "WebAssembly"] },
-  { chain: "Around it", tools: ["TypeScript", "React / Next.js", "Python", "Docker", "Prometheus"] },
-];
-
-export const education = {
-  school: "IIIT Bhubaneswar",
-  degree: "B.Tech, Computer Science & Engineering",
-  period: "2022 — 2026",
-};

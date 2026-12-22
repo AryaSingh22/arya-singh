@@ -1,15 +1,45 @@
-import { BackSide, BufferAttribute, BufferGeometry, Color, DataTexture, FloatType, Mesh, NearestFilter, RGBAFormat, ShaderMaterial, Texture, Vector2, Vector3 } from "three";
+import { BackSide, BufferAttribute, BufferGeometry, Color, DataTexture, FloatType, type IUniform, Mesh, NearestFilter, RGBAFormat, ShaderMaterial, Vector3 } from "three";
 import { bodyLength, type Model } from "./sculpt";
 
 export const joints = 112;
 
-export type Coat = { skin: string; belly: string; mane: string; horn: string; eye: string; ink: string; light: string };
+const paints = { uSkin: "#2FA866", uBack: "#157A58", uBelly: "#F3DE9F", uMane: "#0F6A5A", uHorn: "#C98F4E" };
 
-/** The one in the hero is lit like day. The storm dragon has the same colours after dark. */
-export const coats: Record<"jade" | "storm", Coat> = {
-  jade: { skin: "#3fb56a", belly: "#f6e3a8", mane: "#17715a", horn: "#b9854f", eye: "#ff2a1a", ink: "#04120e", light: "#c8ffb0" },
-  storm: { skin: "#23764e", belly: "#b3a878", mane: "#0f4a42", horn: "#80603f", eye: "#ff2414", ink: "#020807", light: "#9df5c4" },
-};
+/** Colours are mixed exactly as written, with no conversion. */
+export const tint = (hex: string) => new Color().setStyle(hex, "srgb-linear");
+
+// Everything is placed in picture pixels, the same ones the still frames were
+// drawn in, so the live scene lines up with them at any screen size.
+export const printing = /* glsl */ `
+  uniform vec4 uFrame; // left and top of the visible picture, canvas height, screen pixels per picture pixel
+  uniform vec2 uFull, uMoonAt, uFade;
+  uniform float uDot, uRage, uFlash, uMoonSize, uOpen;
+  uniform vec3 uSkyLow, uSkyHigh, uHaze, uTop, uGlow, uInk;
+  const vec3 night = vec3(0.043, 0.071, 0.067);
+
+  vec2 place() { return uFrame.xy + vec2(gl_FragCoord.x, uFrame.z - gl_FragCoord.y) / uFrame.w; }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+  // Printed dots that grow with the tone.
+  float dots(vec2 px, float tone) {
+    vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * px / uDot;
+    float r = sqrt(clamp(tone, 0.0, 1.0)) * 0.72, e = 1.1 / uDot / uFrame.w;
+    return (1.0 - smoothstep(r - e, r + e, length(fract(q) - 0.5))) * min(1.0, r / e);
+  }
+  float moonlight(vec2 px) {
+    float r = length((px - uMoonAt) * vec2(1.0, 1.12)) / uMoonSize;
+    return exp(-r * r * 1.4);
+  }
+  // Paper grain, and the fade into the page above and below.
+  vec3 print(vec3 color, vec2 px) {
+    color += (hash(floor(px * 1.5)) - 0.5) * 0.022;
+    return mix(night, color, smoothstep(0.0, max(uFade.x, 0.001), px.y) * smoothstep(0.0, max(uFade.y, 0.001), uFull.y - px.y));
+  }
+`;
 
 const vertexShader = /* glsl */ `
   uniform sampler2D uSpine;
@@ -17,12 +47,14 @@ const vertexShader = /* glsl */ `
   uniform float uTime, uJaw, uDrag, uSwim;
   attribute vec4 aData;
   attribute vec2 aMore;
-  varying vec3 vLocal, vNormal, vWorld;
+  varying vec3 vLocal, vNormal;
   varying vec4 vData;
   varying float vOpen, vDepth;
   #ifdef INK
+  uniform vec4 uFrame;
   uniform vec2 uScreen;
-  uniform vec3 uMoon;
+  uniform vec3 uKey;
+  uniform float uLine;
   #endif
 
   vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }
@@ -52,7 +84,7 @@ const vertexShader = /* glsl */ `
     }
 
     vec3 o, f, u, b;
-    float j = clamp(s / ${bodyLength.toFixed(1)}, 0.0, 1.12) * ${(100).toFixed(1)};
+    float j = clamp(s / ${bodyLength.toFixed(1)}, 0.0, 1.12) * 100.0;
     int i = int(min(floor(j), ${(joints - 2).toFixed(1)}));
     float k = j - float(i);
     o = mix(texelFetch(uSpine, ivec2(i, 0), 0).xyz, texelFetch(uSpine, ivec2(i + 1, 0), 0).xyz, k);
@@ -66,164 +98,135 @@ const vertexShader = /* glsl */ `
     u = mix(u, uHead[2], skull);
     b = mix(b, uHead[3], skull);
 
-    vec3 world = o + f * p.x + u * p.y + b * p.z;
     vNormal = normalize(f * n.x + u * n.y + b * n.z);
     vData = aData;
     vOpen = aMore.y;
-    vec4 wp = modelMatrix * vec4(world, 1.0);
-    vWorld = wp.xyz;
-    vec4 view = viewMatrix * wp;
+    vec4 view = viewMatrix * vec4(o + f * p.x + u * p.y + b * p.z, 1.0);
     vDepth = -view.z;
     gl_Position = projectionMatrix * view;
     #ifdef INK
-      // Swell the back faces outward to leave a line around him, heavier on the side away from the light.
-      vec2 away = normalize((viewMatrix * modelMatrix * vec4(vNormal, 0.0)).xy + 1e-5);
-      float unit = projectionMatrix[1][1] * length(u) * length(modelMatrix[1].xyz) * uScreen.y * 0.5 / gl_Position.w;
-      float weight = clamp(0.05 * unit * (1.25 - 0.55 * dot(vNormal, uMoon)), 0.9, 7.0);
-      if (kind > 1.5 && kind < 4.5) weight *= 0.7;
-      gl_Position.xy += away * weight * 2.0 / uScreen * gl_Position.w;
+      // Swell the back faces outward to leave a pen line around every shape,
+      // heavier close to the reader and on the side away from the light.
+      vec2 away = normalize(vNormal.xy + 1e-5);
+      float weight = uLine * uFrame.w * clamp(15.0 / vDepth, 0.42, 1.6) * (1.2 - 0.45 * dot(vNormal, uKey));
+      gl_Position.xy += away * max(weight, 0.8) * 2.0 / uScreen * gl_Position.w;
     #endif
   }
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uSkin, uBelly, uMane, uHorn, uEye, uInk, uLight, uMoon, uHaze;
-  uniform float uTime, uRage, uFlash, uJaw, uFlat, uVeil;
-  uniform sampler2D uClouds, uCloudDepth;
-  uniform vec2 uScreen;
-  varying vec3 vLocal, vNormal, vWorld;
+  ${printing}
+  uniform vec3 uSkin, uBack, uBelly, uMane, uHorn, uEye, uKey, uRim;
+  uniform float uStretch, uLid, uSlant, uShade;
+  varying vec3 vLocal, vNormal;
   varying vec4 vData;
   varying float vOpen, vDepth;
 
-  // A drawn line where x is near zero: never thinner than a pixel, and gone once lines would crowd together.
+  // A drawn line where x is near zero, gone once lines would crowd together.
   float stroke(float x, float width) {
     float px = fwidth(x);
-    return (1.0 - smoothstep(width, width + px * 1.2, abs(x))) * (1.0 - smoothstep(0.12, 0.3, px));
+    return (1.0 - smoothstep(width, width + px * 1.2, abs(x))) * (1.0 - smoothstep(0.16, 0.4, px));
   }
   float band(float edge, float x) { float px = fwidth(x) * 0.8 + 0.002; return smoothstep(edge - px, edge + px, x); }
 
-  // Distance to the free edge of overlapping scales.
-  float scaleEdge(vec2 p) {
+  // Distance to the free edge of overlapping scales, and where across the scale this is.
+  vec2 scales(vec2 p) {
     float row = floor(p.x);
     for (float k = 0.0; k < 3.0; k++) {
       float r = row - 1.0 + k;
       float y = fract(p.y + 0.5 * mod(r, 2.0)) - 0.5;
       float l = length(vec2((p.x - r) / 1.7, y / 0.6));
-      if (l < 1.0) return 1.0 - l;
+      if (l < 1.0) return vec2(1.0 - l, y);
     }
-    return 1.0;
+    return vec2(1.0, 0.0);
   }
 
   void main() {
-    float kind = floor(vData.y + 0.5), t = vData.z, id = vData.w;
-    float eye = kind > 2.5 && kind < 3.5 ? 1.0 : 0.0; // His eyes burn through haze and cloud.
-    vec3 lit;
+    vec2 px = place();
+    float mist = (1.0 - exp(-max(0.0, vDepth - 19.0) * 0.030)) * 0.92;
+    float eye = 0.0;
+    vec3 color;
 
     #ifdef INK
-      lit = uInk;
-      eye = 0.0;
+      color = mix(uInk, uHaze * 0.55, mist);
     #else
-    vec3 view = uFlat > 0.5 ? vec3(0.0, 0.0, 1.0) : normalize(cameraPosition - vWorld);
-    vec3 n = normalize(vNormal);
-    float facing = max(0.0, dot(n, view));
+    float kind = floor(vData.y + 0.5), t = vData.z, id = vData.w;
+    vec3 n = normalize(vNormal), base = uSkin;
+    if (!gl_FrontFacing) n = -n;
+    float ink = 0.0, lift = 0.0;
+    float near = 1.0 - smoothstep(0.03, 0.12, fwidth(vLocal.x));
 
-    // Flat colour in three steps, as if painted on a cel.
-    float key = dot(n, uMoon) * 0.5 + 0.5;
-    vec3 color = uSkin;
-    float ink = 0.0, sheen = 1.0;
-
-    if (kind < 0.5 || kind > 6.5) {
-      float angle = atan(vLocal.z, vLocal.y - 0.05);
-      bool body = kind < 0.5 && vLocal.x < 0.1;
-      if (kind < 0.5) {
-        float flesh = smoothstep(0.35, 0.65, id);
-        // Pale below: a band along the belly, and the underside of the jaw.
-        float under = mix(abs(angle) - 2.02, -0.6 - vLocal.y, smoothstep(-0.2, 0.3, vLocal.x));
-        float cream = band(0.0, under) * (1.0 - step(0.5, flesh));
-        color = mix(uSkin, uBelly, cream);
-        if (body) {
-          // Broad plates below, a scatter of drawn scales above.
-          float plate = fract(-vLocal.x * 1.25 + 0.16 * cos(angle)) - 0.5;
-          float lines = stroke(plate, 0.035) * cream;
-          float edge = scaleEdge(vec2(-vLocal.x * 1.55, angle * 1.9));
-          float drawn = (1.0 - smoothstep(0.05, 0.05 + fwidth(edge) * 1.3, edge)) * (1.0 - smoothstep(0.1, 0.35, fwidth(vLocal.x) * 1.55));
-          lines = max(lines, drawn * 0.5 * (1.0 - cream) * (1.0 - 0.75 * band(0.8, key)));
-          ink = max(lines, stroke(under, 0.02)) * smoothstep(0.1, -0.5, vLocal.x);
-          // Each plate and scale is slightly rounded.
-          key -= 0.12 * cream * smoothstep(0.1, 0.5, plate);
-        } else {
-          color = mix(color, vec3(0.5, 0.06, 0.09), flesh);
-          sheen = 1.0 - flesh;
-          ink = max(stroke(id - 0.5, 0.1) * step(0.02, flesh) * step(flesh, 0.98), stroke(under, 0.012) * (1.0 - flesh));
-          // Wrinkles across the snarling muzzle.
-          float fold = fract((vLocal.x + 0.5 * abs(vLocal.z)) * 3.2) - 0.5;
-          float where = smoothstep(2.0, 2.15, vLocal.x) * smoothstep(3.2, 3.05, vLocal.x) * smoothstep(0.12, 0.2, vLocal.y) * smoothstep(0.4, 0.3, abs(vLocal.z));
-          ink = max(ink, stroke(fold, 0.045) * where * 0.8);
-          // Creases fill with ink.
-          ink = max(ink, 0.85 * (1.0 - smoothstep(0.1, 0.3, vOpen)) * (1.0 - flesh));
-          // A heavy black line round the eyes.
-          ink = max(ink, 1.0 - band(1.14, length((vec3(vLocal.xy, abs(vLocal.z)) - vec3(1.62, 0.42, 0.57)) / vec3(0.38, 0.32, 0.32))));
-          sheen *= smoothstep(0.5, 0.9, vOpen);
-          key -= 0.3 * (1.0 - smoothstep(0.3, 0.8, vOpen));
-          color *= mix(1.0, 0.35, flesh * smoothstep(2.0, 0.6, vLocal.x));
-        }
+    if (kind < 0.5) {
+      float angle = atan(vLocal.z, vLocal.y - 0.05), flesh = smoothstep(0.35, 0.65, id);
+      // Pale below: a band along the belly, and the underside of the jaw.
+      float under = mix(abs(angle) - 1.92, -0.6 - vLocal.y, smoothstep(-0.2, 0.3, vLocal.x));
+      float cream = band(0.0, under) * (1.0 - step(0.5, flesh));
+      base = mix(mix(uSkin, uBack, band(0.0, 0.62 - abs(angle)) * smoothstep(0.3, -0.6, vLocal.x)), uBelly, cream);
+      if (vLocal.x < 0.1) {
+        // Broad plates below, scales above, each with a catch of light on its lip.
+        float plate = fract(-vLocal.x * uStretch * 0.95 + 0.2 * cos(angle)) - 0.5;
+        ink = stroke(plate, 0.045) * cream;
+        lift -= 0.16 * cream * smoothstep(0.0, 0.5, plate);
+        vec2 scale = scales(vec2(-vLocal.x * uStretch * 1.3, angle * 1.6));
+        float edge = 1.0 - smoothstep(0.07, 0.07 + fwidth(scale.x) * 1.3, scale.x);
+        ink = max(ink, edge * (1.0 - cream) * near * 0.92);
+        float glint = smoothstep(0.16, 0.2, scale.x) * smoothstep(0.42, 0.36, scale.x) * smoothstep(0.34, 0.26, abs(scale.y + 0.05));
+        lift += (glint * 0.13 - 0.05 * smoothstep(0.5, 1.0, scale.x)) * (1.0 - cream) * near;
+        ink = max(ink, stroke(under, 0.03)) * smoothstep(0.1, -0.5, vLocal.x);
+      } else {
+        base = mix(base, vec3(0.62, 0.10, 0.10), flesh);
+        base *= mix(1.0, 0.3, flesh * smoothstep(2.0, 0.5, vLocal.x));
+        // The edge of the gums, and wrinkles across the snarling muzzle.
+        ink = stroke(id - 0.5, 0.1) * step(0.02, flesh) * step(flesh, 0.98);
+        float fold = fract((vLocal.x + 0.55 * abs(vLocal.z)) * 2.8) - 0.5;
+        ink = max(ink, stroke(fold, 0.07) * smoothstep(1.95, 2.15, vLocal.x) * smoothstep(3.2, 3.0, vLocal.x) * smoothstep(0.16, 0.26, vLocal.y) * smoothstep(0.42, 0.28, abs(vLocal.z)));
+        // Creases fill with ink, and a heavy line runs round the eyes.
+        ink = max(ink, (1.0 - smoothstep(0.1, 0.26, vOpen)) * (1.0 - flesh));
+        ink = max(ink, 1.0 - band(1.16, length((vec3(vLocal.xy, abs(vLocal.z)) - vec3(1.62, 0.42, 0.57)) / vec3(0.38, 0.32, 0.32))));
+        lift -= 0.22 * (1.0 - smoothstep(0.3, 0.75, vOpen));
       }
     } else if (kind < 1.5) {
-      color = uHorn;
-      ink = stroke(fract(t * 9.0) - 0.5, 0.03) * 0.35 * smoothstep(0.5, 0.1, t);
+      base = uHorn;
+      ink = stroke(fract(t * 8.0) - 0.5, 0.035) * 0.8 * smoothstep(0.6, 0.15, t) * near;
     } else if (kind < 2.5) {
-      color = vOpen > 2.0 ? uSkin : uMane; // The whiskers match his skin.
-      key += 0.12 * t;
+      base = vOpen > 2.0 ? uSkin : uMane; // The whiskers match his skin.
+      lift = vOpen > 2.0 ? 0.0 : 0.16 * t - 0.05;
     } else if (kind < 3.5) {
       vec2 e = vec2(t, id + 0.12);
-      float r = length(e);
-      color = mix(uEye, uEye * vec3(0.55, 0.2, 0.3), band(0.2, id)); // Shaded under the brow.
-      color = mix(color, vec3(0.04, 0.0, 0.0), 1.0 - band(0.17, r));
-      color = mix(color, vec3(1.0, 0.92, 0.8), 1.0 - band(0.08, length(e - vec2(-0.2, 0.14))));
+      eye = 1.0;
+      base = mix(uEye, uEye * vec3(0.55, 0.15, 0.1), band(0.22, id)); // Shaded under the brow.
+      base = mix(base, vec3(0.05, 0.0, 0.0), 1.0 - band(0.15, length(e)));
+      base = mix(base, vec3(1.0, 0.98, 0.9), 1.0 - band(0.08, length(e - vec2(-0.2, 0.14))));
+      float lid = id - uLid - uSlant * t;
+      if (lid > 0.0) { base = uSkin * 0.8; eye = 0.0; ink = 1.0 - band(0.06, lid); }
     } else if (kind < 4.5) {
-      color = mix(uBelly, vec3(1.0, 0.98, 0.9), 0.6);
-      key += 0.18;
-      sheen = 0.0;
+      base = vec3(0.97, 0.94, 0.84);
+      lift = 0.12;
     } else if (kind < 5.5) {
-      color = vec3(0.78, 0.2, 0.22);
-      ink = stroke(vLocal.z, 0.012) * 0.7;
-      sheen = 0.0;
-    } else {
-      color = uSkin * 0.92;
-      key -= 0.05;
-    }
+      base = vec3(0.80, 0.22, 0.20);
+      ink = stroke(vLocal.z, 0.02);
+    } else base = mix(uSkin, uBack, 0.35);
 
-    vec3 shade = color * vec3(0.34, 0.5, 0.52);
-    lit = mix(shade * 0.62, shade, band(0.2, key));
-    lit = mix(lit, color, band(0.47, key));
-    lit = mix(lit, mix(color, uLight, 0.42), band(0.87, key) * sheen);
-    // A hard rim of moonlight, turning gold when he is furious.
-    vec3 rim = mix(uLight, vec3(1.0, 0.78, 0.25), uRage);
-    lit = mix(lit, rim, band(0.78 + 0.06 * uRage, 1.0 - facing) * band(0.55, key) * (0.3 + 0.5 * uRage) * (1.0 - uFlat * 0.5) * sheen);
-    lit += color * uFlash * 0.7 * band(0.4, key);
-    lit = mix(lit, uInk, ink);
-    lit = mix(lit, color * (1.0 + 0.35 * uRage), eye);
+    if (eye > 0.5) color = base;
+    else {
+      // Four flat tones, with printed dots where dark turns to light.
+      float rough = (noise(px * 0.05) - 0.5) * 0.05;
+      float key = dot(n, uKey) * 0.5 + 0.5 + lift + rough + uFlash * 0.16;
+      vec3 dark = base * vec3(0.16, 0.30, 0.36), mid = base * vec3(0.66, 0.78, 0.80);
+      color = mix(dark, mid, key > 0.52 ? 1.0 : dots(px, smoothstep(0.24, 0.52, key) * 0.9));
+      color = mix(color, base, band(0.666, key));
+      color = mix(color, mix(base, vec3(1.0, 1.0, 0.9), 0.45), band(0.905, key));
+      // A hard rim from the moon behind him.
+      float rim = dot(n, uRim) * (1.0 - max(0.0, n.z)) + 0.10 * uRage + rough + 0.12 * uFlash;
+      color = mix(color, mix(uGlow, vec3(1.0, 0.97, 0.85), 0.35), smoothstep(0.50, 0.53, rim));
+      color = mix(color, uInk, ink * 0.92);
+    }
+    color = mix(color, uHaze, mist * 0.88 * (1.0 - 0.8 * eye));
     #endif
 
-    float alpha = 1.0;
-    if (uFlat < 0.5) {
-      // Distance fades him into the haze, and thick cloud closes over him.
-      vec2 at = gl_FragCoord.xy / uScreen;
-      float haze = 1.0 - exp(-max(0.0, vDepth - 16.0) * 0.0085);
-      lit = mix(lit, uHaze, haze * 0.86 * (1.0 - 0.8 * eye));
-      float cloud = texture2D(uCloudDepth, at).r;
-      float cover = texture2D(uClouds, at).a * smoothstep(cloud * 0.72, cloud * 1.12, vDepth);
-      alpha = (1.0 - cover * (1.0 - 0.6 * eye)) * smoothstep(0.7, 2.2, vDepth);
-      // The far side from the moon, where the headline sits, falls into shadow.
-      // Up close, only his eyes stay bright there.
-      float dark = mix(0.3, 0.5, smoothstep(12.0, 17.0, vDepth));
-      lit *= mix(1.0, mix(dark, 1.0, smoothstep(0.24, 0.64, at.x)), 1.0 - 0.75 * eye);
-      // The timeline caption sits low on the page, so he darkens toward the clouds as well.
-      lit *= mix(mix(0.42, 1.0, smoothstep(0.14, 0.46, at.y)), 1.0, eye);
-      lit *= 1.0 - 0.6 * uVeil;
-      alpha *= 1.0 - 0.6 * uVeil;
-    }
-    gl_FragColor = vec4(lit, alpha);
+    // The words sit on the left, so he falls into shadow there. His eyes still burn.
+    color = mix(color, night, uShade * (1.0 - smoothstep(0.24, 0.60, px.x / uFull.x)) * (1.0 - eye));
+    gl_FragColor = vec4(print(color, px), 1.0);
   }
 `;
 
@@ -237,56 +240,48 @@ function shape({ position, normal, data, more, index }: Model) {
   return geometry;
 }
 
+let geometry: BufferGeometry | undefined;
+
 /** One dragon. Set the joints and head each frame, then call `update`. */
 export class Beast {
   readonly mesh: Mesh;
-  readonly material: ShaderMaterial;
-  private readonly outline: ShaderMaterial;
+  readonly uniforms: Record<string, IUniform>;
   readonly head = { origin: new Vector3(), forward: new Vector3(1, 0, 0), up: new Vector3(0, 1, 0), side: new Vector3(0, 0, 1) };
   private readonly spine = new Float32Array(joints * 3 * 4);
   private readonly texture: DataTexture;
+  private readonly materials: ShaderMaterial[];
 
-  constructor(coat: Coat, model: Model, flat = false) {
+  /** `air` holds the light and colours he shares with the sky. */
+  constructor(model: Model, air: Record<string, IUniform>) {
     this.texture = new DataTexture(this.spine, joints, 3, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
-    // Colours are converted in the shader, so keep the authored values.
-    const tint = (hex: string) => new Color().setStyle(hex, "srgb-linear");
-    const uniforms = {
+    this.uniforms = {
+      ...air,
       uSpine: { value: this.texture },
       uHead: { value: [this.head.origin, this.head.forward, this.head.up, this.head.side] },
       uTime: { value: 0 }, uJaw: { value: 0.05 }, uDrag: { value: 0 }, uSwim: { value: 0 },
-      uRage: { value: 0 }, uFlash: { value: 0 }, uVeil: { value: 0 },
-      uFlat: { value: flat ? 1 : 0 },
-      uMoon: { value: new Vector3(0.42, 0.74, flat ? 0.52 : 0.4).normalize() },
-      uHaze: { value: tint("#0d2421") },
-      uClouds: { value: null as Texture | null }, uCloudDepth: { value: null as Texture | null },
-      uScreen: { value: new Vector2(1, 1) },
-      uSkin: { value: tint(coat.skin) }, uBelly: { value: tint(coat.belly) }, uMane: { value: tint(coat.mane) },
-      uHorn: { value: tint(coat.horn) }, uEye: { value: tint(coat.eye) }, uInk: { value: tint(coat.ink) }, uLight: { value: tint(coat.light) },
+      uStretch: { value: 1.6 }, uLid: { value: 9 }, uSlant: { value: 0 }, uShade: { value: 0 }, uLine: { value: 4.2 },
+      uKey: { value: new Vector3(-0.45, 0.72, 0.62).normalize() }, uRim: { value: new Vector3(0.78, 0.52, -0.18).normalize() },
+      uEye: { value: tint("#FF3A1C") },
+      ...Object.fromEntries(Object.entries(paints).map(([name, hex]) => [name, { value: tint(hex) }])),
     };
-    this.material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: !flat });
-    this.outline = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: !flat, side: BackSide, defines: { INK: 1 } });
-    this.mesh = new Mesh(shape(model), this.material);
-    this.mesh.frustumCulled = false;
-    this.mesh.onBeforeRender = (renderer) => { renderer.getDrawingBufferSize(uniforms.uScreen.value); };
-    const line = new Mesh(this.mesh.geometry, this.outline);
-    line.frustumCulled = false;
-    line.renderOrder = 1;
-    this.mesh.add(line);
+    // Every dragon on the page shares one mesh.
+    geometry ??= shape(model);
+    const paint = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: this.uniforms });
+    const line = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: this.uniforms, side: BackSide, defines: { INK: 1 } });
+    this.materials = [paint, line];
+    this.mesh = new Mesh(geometry, paint);
+    this.mesh.add(new Mesh(geometry, line));
+    this.mesh.traverse((part) => { part.frustumCulled = false; });
   }
 
-  /** Joint 0 is the neck and joint 100 the end of the tail. Up and side carry the scale. */
-  setJoint(i: number, origin: Vector3, up: Vector3, side: Vector3, scale = 1) {
-    [origin, up, side].forEach((v, row) => {
-      const at = (row * joints + i) * 4, k = row ? scale : 1;
-      this.spine[at] = v.x * k;
-      this.spine[at + 1] = v.y * k;
-      this.spine[at + 2] = v.z * k;
-    });
+  /** Joint 0 is the neck and joint 100 the end of the tail. */
+  setJoint(i: number, origin: Vector3, up: Vector3, side: Vector3) {
+    [origin, up, side].forEach((v, row) => v.toArray(this.spine, (row * joints + i) * 4));
   }
 
   set(name: string, value: number) {
-    this.material.uniforms[name].value = value;
+    this.uniforms[name].value = value;
   }
 
   update() {
@@ -295,8 +290,6 @@ export class Beast {
 
   dispose() {
     this.texture.dispose();
-    this.material.dispose();
-    this.outline.dispose();
-    this.mesh.geometry.dispose();
+    this.materials.forEach((m) => m.dispose());
   }
 }

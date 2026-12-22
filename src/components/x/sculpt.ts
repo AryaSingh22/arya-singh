@@ -47,8 +47,8 @@ const skull: Field = (x, y, side) => {
   // A long, flat-topped muzzle that swells again at the nose.
   d = smin(d, limb(x, y, z * 0.9, [1.2, 0.14, 0, 0.66], [3.25, 0.1, 0, 0.46]), 0.35);
   d = smin(d, limb(x, y, z, [1.2, 0.72, 0, 0.2], [3.2, 0.36, 0, 0.13]), 0.25);
-  d = smin(d, ball(x, y, z, [3.66, 0.14, 0], [0.44, 0.32, 0.5]), 0.16);
-  d = smin(d, ball(x, y, z, [3.6, 0.42, 0.28], [0.32, 0.21, 0.21]), 0.09);
+  d = smin(d, ball(x, y, z, [3.68, 0.14, 0], [0.42, 0.31, 0.44]), 0.16);
+  d = smin(d, ball(x, y, z, [3.6, 0.44, 0.27], [0.36, 0.23, 0.2]), 0.09);
   d = smax(d, -ball(x, y, z, [3.86, 0.42, 0.35], [0.15, 0.1, 0.12]), 0.03);
   // Heavy brows that knit toward the nose, a hard cheekbone and the jaw muscle.
   d = smin(d, limb(x, y, z, [-0.3, 0.78, 0.76, 0.1], [0.8, 1.02, 0.86, 0.2]), 0.3);
@@ -138,7 +138,7 @@ export function sculpt() {
       }
       if (!hits) continue;
       const x = min[0] + (i + sx / hits) * step, y = min[1] + (j + sy / hits) * step, z = min[2] + (k + sz / hits) * step;
-      const h = 0.025;
+      const h = 0.085;
       const n: V3 = [field(x + h, y, z) - field(x - h, y, z), field(x, y + h, z) - field(x, y - h, z), field(x, y, z + h) - field(x, y, z - h)];
       const l = Math.hypot(...n) || 1;
       const reach = 0.24;
@@ -276,13 +276,22 @@ export function sculpt() {
     sweep(mirror([[3.3, 0.06, 0.38, 0.11], [3.6, -0.02, 0.9, 0.1], [3.35, 0.2, 1.6, 0.088], [2.2, 0.1, 2.25, 0.078], [0.5, -0.65, 2.6, 0.068], [-1.5, -1.15, 2.7, 0.058], [-3.6, -0.7, 2.6, 0.046], [-5.6, 0.4, 2.4, 0.03], [-7.4, 0.9, 2.3, 0]], m),
       { kind: part.hair, rings: 60, sides: 6, phase: 0.3 + 0.2 * m, loose: 3 });
 
+    // Brows that burn upward like flames.
+    for (const [x, l, w, o] of [[1.75, 1.0, 0.15, 0.1], [1.4, 1.55, 0.2, 0.22], [1.0, 1.9, 0.2, 0.36]]) {
+      sweep(mirror([[x, 0.86, 0.72 + o * 0.4, w], [x - l * 0.3, 1.02 + l * 0.2, 0.86 + o, w * 1.05], [x - l * 0.72, 1.12 + l * 0.46, 0.98 + o * 1.5, w * 0.6], [x - l * 1.05, 1.2 + l * 0.86, 1.0 + o * 1.6, 0]], m), { kind: part.hair, rings: 12, sides: 8, flat: 0.45, across: [0.3, 1, 0], loose: 0.35 });
+    }
+    // Blades of fur along the jaw.
+    for (const [x, y, l] of [[0.35, -0.1, 1.7], [0.2, 0.25, 1.9], [0.45, -0.4, 1.5]]) {
+      sweep(mirror([[x, y, 0.86, 0.24], [x - l * 0.45, y - 0.05, 1.22, 0.24], [x - l * 0.85, y + 0.06, 1.5, 0.13], [x - l * 1.2, y + 0.26, 1.62, 0]], m), { kind: part.hair, rings: 12, sides: 8, flat: 0.45, across: [0, 1, 0], loose: 0.4 });
+    }
     // Mane: thick swept-back spikes in rows behind the cheeks.
     const row = (s: number, angles: number[], length: number, width: number, lift: number) =>
       angles.forEach((a, i) => tuft(s, a * m, length * (1 + 0.3 * Math.sin(i * 2.4 + s * 3)), width, lift));
     row(-0.15, [1.1, 1.4, 1.7, 2.0, 2.3, 2.6], 2.5, 0.23, 0.6);
-    row(0.4, [0.4, 0.7, 1.0, 1.25, 1.55, 1.85, 2.15, 2.45], 3.0, 0.25, 0.5);
-    row(1.2, [0.25, 0.55, 0.85, 1.15, 1.4, 1.7, 2.0], 2.7, 0.23, 0.42);
-    row(2.3, [0.3, 0.6, 0.9, 1.2, 1.5], 2.1, 0.2, 0.36);
+    row(0.4, [0.4, 0.7, 1.0, 1.25, 1.55, 1.85, 2.15, 2.45], 3.6, 0.29, 0.55);
+    row(1.2, [0.25, 0.55, 0.85, 1.15, 1.4, 1.7, 2.0], 3.4, 0.27, 0.46);
+    row(2.3, [0.3, 0.6, 0.9, 1.2, 1.5], 2.9, 0.24, 0.4);
+    row(3.4, [0.35, 0.75, 1.15], 2.3, 0.2, 0.34);
     // Beard at the hinge of the jaw and under the chin.
     for (const [x, l, w] of [[0.7, 1.3, 0.2], [1.15, 1.0, 0.17]]) {
       sweep(mirror([[x, -0.62, 0.62, w], [x - l * 0.55, -0.95, 0.86, w * 0.85], [x - l * 1.2, -1.05, 0.95, 0]], m), { kind: part.hair, rings: 8, sides: 7, flat: 0.5, jaw: 1, loose: 0.4 });
