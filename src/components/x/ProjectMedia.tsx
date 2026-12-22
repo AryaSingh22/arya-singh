@@ -1,28 +1,17 @@
 import { useEffect, useRef } from "react";
 import type { Media } from "@/content/site";
 import { useReducedMotion } from "./lib";
-import { cn } from "@/lib/utils";
 
 /*
-  Visuals for the project rows: real screenshots and a screen recording from
+  Visuals for the projects: real screenshots and a screen recording from
   Arya's repos, and small diagrams redrawn from each repo's own README.
 */
 
-function Frame({ children, light, className }: { children: React.ReactNode; light?: boolean; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-lg border border-line",
-        light ? "bg-[#f8f9f7]" : "bg-slab/60",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
+const Frame = ({ children }: { children: React.ReactNode }) => (
+  <div className="overflow-hidden border-2 border-ink bg-white">{children}</div>
+);
 
-function DemoVideo({ m }: { m: Extract<Media, { kind: "video" }> }) {
+export function DemoVideo({ media, className = "aspect-[960/640]" }: { media: Extract<Media, { kind: "video" }>; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -39,30 +28,30 @@ function DemoVideo({ m }: { m: Extract<Media, { kind: "video" }> }) {
   return (
     <video
       ref={ref}
-      className="block aspect-[960/704] w-full"
-      poster={m.poster}
+      className={`block w-full object-cover object-top ${className}`}
+      poster={media.poster}
       muted
       loop
       playsInline
       preload="metadata"
       controls
-      aria-label={m.alt}
+      aria-label={media.alt}
     >
-      <source src={m.webm} type="video/webm" />
-      <source src={m.src} type="video/mp4" />
+      <source src={media.webm} type="video/webm" />
+      <source src={media.src} type="video/mp4" />
     </video>
   );
 }
 
 const Box = ({ title, lines, accent }: { title: string; lines: string[]; accent?: boolean }) => (
-  <div className={cn("rounded-md border px-3 py-2.5", accent ? "border-signal/40 bg-signal/[0.04]" : "border-line bg-void/60")}>
-    <p className={cn("font-mono text-[10px] uppercase tracking-[0.14em]", accent ? "text-signal/90" : "text-faint")}>{title}</p>
-    <p className="mt-1 text-[12.5px] leading-snug text-dim">{lines.join(" · ")}</p>
+  <div className={`border-2 border-ink px-4 py-3 ${accent ? "bg-gold" : "bg-paper"}`}>
+    <p className="font-bold">{title}</p>
+    <p className="text-base leading-snug">{lines.join(", ")}</p>
   </div>
 );
 
 const Arrow = ({ label }: { label?: string }) => (
-  <div className="flex items-center justify-center gap-2 py-1 font-mono text-[10px] text-faint" aria-hidden>
+  <div className="flex items-center justify-center gap-2 py-1 font-mono text-sm text-mute" aria-hidden>
     <span>↓</span>
     {label && <span>{label}</span>}
   </div>
@@ -116,38 +105,26 @@ function Diagram({ which }: { which: "arb" | "aa" | "ibc" | "conclave" }) {
   );
 }
 
-export function ProjectMedia({ m, shots }: { m: Media; shots?: { src: string; alt: string }[] }) {
+export function ProjectMedia({ media, shots }: { media: Media; shots?: { src: string; alt: string }[] }) {
   return (
     <figure>
-      {m.kind === "image" && (
-        <a href={m.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
-        <Frame light={m.light}>
-          <img src={m.src} alt={m.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
-        </Frame>
+      {media.kind === "image" && (
+        <a href={media.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
+          <Frame><img src={media.src} alt={media.alt} loading="lazy" decoding="async" className="block h-auto w-full" /></Frame>
         </a>
       )}
-      {m.kind === "video" && (
-        <Frame>
-          <DemoVideo m={m} />
-        </Frame>
-      )}
-      {m.kind === "diagram" && (
-        <Frame>
-          <Diagram which={m.diagram} />
-        </Frame>
-      )}
+      {media.kind === "video" && <Frame><DemoVideo media={media} className="aspect-[960/704]" /></Frame>}
+      {media.kind === "diagram" && <Frame><Diagram which={media.diagram} /></Frame>}
       {shots && (
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {shots.map((s) => (
-            <a key={s.src} href={s.src} target="_blank" rel="noreferrer" className="group block">
-              <Frame className="transition-colors group-hover:border-bone/25">
-                <img src={s.src} alt={s.alt} loading="lazy" decoding="async" className="block aspect-[16/10] w-full object-cover object-top" />
-              </Frame>
+          {shots.map((shot) => (
+            <a key={shot.src} href={shot.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
+              <Frame><img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" className="block aspect-[16/10] w-full object-cover object-top" /></Frame>
             </a>
           ))}
         </div>
       )}
-      <figcaption className="mt-2 font-mono text-[11px] text-faint">{m.caption}</figcaption>
+      <figcaption className="mt-2 text-base text-mute">{media.caption}</figcaption>
     </figure>
   );
 }
