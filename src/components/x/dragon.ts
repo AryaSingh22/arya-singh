@@ -23,8 +23,6 @@ export function spine(t: number) {
   });
 }
 
-export const radius = (t: number) => 0.6 + (27 + 9 * Math.sin(Math.PI * t)) * (1 - Math.pow(t, 2.4));
-
 // Smooth bend shared by the mesh and the links. Keep the skull rigid.
 export function sway(t: number, time: number, x: number, y: number) {
   const depth = spine(t)[2];

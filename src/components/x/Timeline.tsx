@@ -16,7 +16,7 @@ export function Timeline({ selected, select }: { selected: number; select: (inde
   const item = milestones[selected];
   const count = milestones.length;
   return (
-    <figcaption className="mx-auto max-w-[470px]">
+    <figcaption className="caption mx-auto max-w-[470px]">
       <div className="flex items-center justify-between gap-3">
         <span className="label">Career timeline</span>
         <button className="flex items-center gap-2 py-2 text-xs text-dim hover:text-signal"

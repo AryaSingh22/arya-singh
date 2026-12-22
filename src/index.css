@@ -90,7 +90,6 @@
   .sky {
     position: relative;
     aspect-ratio: 520 / 420;
-    background: radial-gradient(ellipse closest-side, #123e334d, transparent);
     isolation: isolate;
   }
   .sky[data-ready="true"]:has(canvas) > img { display: none; }
@@ -170,35 +169,23 @@
   html:has(.project-dialog[open]) { overflow: hidden; }
 }
 
+/* The storm behind the page. The gradient shows until it loads, and without WebGL. */
 .atmosphere {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 0% 20%, #19372e55, transparent 44%),
-              radial-gradient(ellipse at 100% 72%, #142b2c55, transparent 45%);
+  background:
+    radial-gradient(ellipse 60% 60% at 74% 36%, #17463b66, transparent 70%),
+    linear-gradient(#060b0c, #0a1413 60%, #0c1a17);
 }
-.atmosphere canvas {
-  mask-image: linear-gradient(to right, black 8%, #0006 19%, #0005 72%, #000d 95%);
-}
-.cloud {
-  position: absolute;
-  width: clamp(280px, 38vw, 680px);
-  mask-image: linear-gradient(90deg, black 15%, #0008 48%, transparent 97%);
-  opacity: .34;
-  animation: drift 11s ease-in-out -5s infinite alternate;
-}
-.cloud-north { top: 4%; left: -4%; }
-.cloud-east { top: 32%; right: -4%; scale: -1 1; }
-.cloud-west { bottom: 7%; left: -5%; }
-.cloud-south { bottom: -3%; right: -4%; scale: -.85 .85; }
-.cloud-east, .cloud-west { animation-duration: 15s; animation-delay: -8s; animation-direction: alternate-reverse; }
-@keyframes drift { from { transform: translate(-12%, -9%); } to { transform: translate(9%, 9%); } }
-@media (max-width: 767px) {
-  .cloud { opacity: .28; animation-duration: 8s; }
-  .cloud-north, .cloud-west { left: -30px; }
-  .cloud-east, .cloud-south { right: -30px; }
-  .cloud-west { bottom: 13%; }
-  .atmosphere canvas { mask-image: linear-gradient(90deg, #0009, #0005 40%, #000e 79%, black); }
+.atmosphere canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
+.atmosphere canvas[data-ready] { opacity: 1; }
+/* Text the dragon can pass behind carries its own patch of night. */
+:is(main, #contact) { text-shadow: 0 0 3px #060b0c, 0 0 10px #060b0ce6, 0 0 22px #060b0cb3; }
+.hero-button.bg-signal { text-shadow: none; }
+.caption { position: relative; isolation: isolate; }
+.caption::before {
+  content: ""; position: absolute; inset: 24px -28px -12px; z-index: -1;
+  background: radial-gradient(closest-side, #060b0ca6, #060b0c80 50%, transparent);
 }

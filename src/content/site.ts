@@ -5,7 +5,8 @@ export const profile = {
   name: "Arya Singh",
   role: "Protocol & smart-contract engineer",
   chains: ["Cosmos SDK", "Solana", "EVM"],
-  line: "I build blockchain infrastructure in Go, Rust and Solidity, from Cosmos SDK modules to Solana programs and EVM precompiles.",
+  headline: "I find and fix the failures that crash nodes and break transactions.",
+  line: "I work in Go, Rust and Solidity, on Cosmos SDK modules, Solana programs and EVM precompiles.",
   location: "India",
   timeZone: "Asia/Kolkata",
   email: "singharya2209@gmail.com",
@@ -60,72 +61,72 @@ export const work: Job[] = [
   },
 ];
 
-export type Upstream = { repo: string; pr: number; what: string; merged?: boolean };
+export type Upstream = { repo: string; pr: number; what: string; status: "merged" | "open" | "closed" };
 
-// The open-source section keeps the full contribution list.
+// The first five show before "View all". Keep merged work first, then open, then closed without merging.
 export const upstream: Upstream[] = [
   {
-    repo: "cosmos/evm", pr: 1348, merged: true,
+    repo: "cosmos/evm", pr: 1348, status: "merged",
     what: "Prevent a crash when the IBC precompile receives an empty client message.",
   },
   {
-    repo: "cosmos/evm", pr: 1316, merged: true,
+    repo: "cosmos/evm", pr: 1316, status: "merged",
     what: "Fix a panic on node restart by wiring the fee recipient into the ante handler.",
   },
   {
-    repo: "vivarium-collective/process-bigraph", pr: 231, merged: true,
+    repo: "vivarium-collective/process-bigraph", pr: 231, status: "merged",
     what: "Add an opt-in check for invalid process and step outputs, with 27 tests.",
   },
   {
-    repo: "foundry-rs/foundry", pr: 19197,
-    what: "Reject trailing bytes when decoding calldata in Cast.",
+    repo: "cosmos/evm", pr: 1320, status: "open",
+    what: "Stop ERC-20 precompile transfers from reverting when an app wraps its bank keeper.",
   },
   {
-    repo: "RustCrypto/signatures", pr: 1538,
-    what: "Reject inconsistent raw signing keys in SLH-DSA.",
-  },
-  {
-    repo: "near/nearcore", pr: 17139,
+    repo: "near/nearcore", pr: 17139, status: "open",
     what: "Return errors when a node can’t retrieve extra blocks during state sync.",
   },
   {
-    repo: "aptos-labs/aptos-core", pr: 21238,
-    what: "Report disk metrics once per device to avoid double counting mount points.",
+    repo: "cosmos/evm", pr: 1317, status: "open",
+    what: "Cap a precompile’s out-of-gas charge at the gas that remains.",
   },
   {
-    repo: "RustCrypto/SSH", pr: 685,
-    what: "Clear passphrases and key material from memory after reading PuTTY keys.",
-  },
-  {
-    repo: "zkcrypto/bls12_381", pr: 176,
-    what: "Remove variable-time division from a base-three conversion.",
-  },
-  {
-    repo: "zkcrypto/jubjub", pr: 78,
-    what: "Expose the curve cofactor as a public constant.",
-  },
-  {
-    repo: "cosmos/evm", pr: 1321,
+    repo: "cosmos/evm", pr: 1321, status: "open",
     what: "Document how FlushToCacheCtx handles errors and test that behavior.",
   },
   {
-    repo: "cosmos/evm", pr: 1320,
-    what: "Support wrapped bank keepers in ERC-20 transfers.",
+    repo: "aptos-labs/aptos-core", pr: 21238, status: "open",
+    what: "Report disk metrics once per device to avoid double counting mount points.",
   },
   {
-    repo: "cosmos/evm", pr: 1317,
-    what: "Account for gas used by a native action even when it fails.",
+    repo: "RustCrypto/SSH", pr: 685, status: "open",
+    what: "Clear passphrases and key material from memory after reading PuTTY keys.",
   },
   {
-    repo: "anza-xyz/agave", pr: 15977,
+    repo: "zkcrypto/bls12_381", pr: 176, status: "open",
+    what: "Remove variable-time division from a base-three conversion.",
+  },
+  {
+    repo: "zkcrypto/jubjub", pr: 78, status: "open",
+    what: "Expose the curve cofactor as a public constant.",
+  },
+  {
+    repo: "foundry-rs/foundry", pr: 19197, status: "closed",
+    what: "Reject trailing bytes when decoding calldata in Cast.",
+  },
+  {
+    repo: "RustCrypto/signatures", pr: 1538, status: "closed",
+    what: "Reject inconsistent raw signing keys in SLH-DSA.",
+  },
+  {
+    repo: "anza-xyz/agave", pr: 15977, status: "closed",
     what: "Use exact integer arithmetic for the validator freeze threshold.",
   },
   {
-    repo: "paradigmxyz/reth", pr: 27848,
+    repo: "paradigmxyz/reth", pr: 27848, status: "closed",
     what: "Make RPC precompile moves deterministic.",
   },
   {
-    repo: "solanabr/solana-stablecoin-standard", pr: 24,
+    repo: "solanabr/solana-stablecoin-standard", pr: 24, status: "closed",
     what: "Propose stablecoin tooling for Solana, including an SDK, CLI and backend services.",
   },
 ];
