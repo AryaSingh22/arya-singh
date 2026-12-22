@@ -28,20 +28,6 @@ function SkySerpent() {
   return (
     <figure className="mx-auto w-full max-w-[540px] min-w-0">
       <div ref={stage} className="sky" data-ready={ready} role="group" aria-label="Select a milestone on the dragon, from tail to head">
-        <svg viewBox="0 0 520 420" className="absolute inset-0 w-full" aria-hidden>
-          <g stroke="currentColor" fill="none" className="text-signal/20">
-            <circle cx="260" cy="210" r="190" strokeDasharray="1 6" />
-            <circle cx="260" cy="210" r="159" strokeOpacity=".45" />
-            <ellipse cx="260" cy="210" rx="253" ry="101" transform="rotate(-23 260 210)" strokeOpacity=".6" />
-          </g>
-          {Array.from({ length: 58 }, (_, i) => (
-            <circle key={i} cx={22 + (i * 173) % 476} cy={16 + (i * i * 23) % 390} r={i % 4 ? 0.8 : 1.6}
-              fill="#9debd1" opacity={i % 3 ? 0.4 : 0.8} />
-          ))}
-          {[[72,84],[400,54],[485,225],[66,321],[283,286]].map(([x,y]) => (
-            <path key={x} transform={`translate(${x} ${y})`} fill="#d6f9e7" d="M0-6L1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
-          ))}
-        </svg>
         {gl && (
           <SceneBoundary>
             <Suspense fallback={null}>
