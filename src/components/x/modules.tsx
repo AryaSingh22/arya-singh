@@ -42,7 +42,7 @@ export const TextLink = ({ href, children, label }: { href: string; children: Re
 export function PullRequests({ count, ...size }: Size & { count: number }) {
   return (
     <Panel {...size}>
-      <Title>Merged and in review</Title>
+      <Title>Merged upstream</Title>
       <table className="requests">
         <thead><tr><th scope="col">Pull request</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead>
         <tbody>

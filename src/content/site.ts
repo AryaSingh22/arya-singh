@@ -57,6 +57,10 @@ export type Upstream = { repo: string; pr: number; what: string; status: "merged
 // The table shows the first six. Keep merged work first, then open, then closed without merging.
 export const upstream: Upstream[] = [
   {
+    repo: "near/nearcore", pr: 17139, status: "merged",
+    what: "Return errors when a node can’t retrieve extra blocks during state sync.",
+  },
+  {
     repo: "cosmos/evm", pr: 1348, status: "merged",
     what: "Prevent a crash when the IBC precompile receives an empty client message.",
   },
@@ -65,16 +69,44 @@ export const upstream: Upstream[] = [
     what: "Fix a panic on node restart by wiring the fee recipient into the ante handler.",
   },
   {
+    repo: "RustCrypto/SSH", pr: 685, status: "merged",
+    what: "Clear passphrases and key material from memory after reading PuTTY keys.",
+  },
+  {
+    repo: "near/near-sdk-rs", pr: 1727, status: "merged",
+    what: "Stop an exhausted TreeMap cursor from returning an entry outside its range.",
+  },
+  {
     repo: "vivarium-collective/process-bigraph", pr: 231, status: "merged",
     what: "Add an opt-in check for invalid process and step outputs, with 27 tests.",
+  },
+  {
+    repo: "RustCrypto/SSH", pr: 687, status: "merged",
+    what: "Restrict file permissions when a private key is overwritten.",
+  },
+  {
+    repo: "RustCrypto/SSH", pr: 686, status: "merged",
+    what: "Run the OpenSSH file tests in temporary directories.",
+  },
+  {
+    repo: "pixijs/pixijs", pr: 12542, status: "merged",
+    what: "Clarify how passive overlays affect hit testing.",
+  },
+  {
+    repo: "cometbft/cometbft", pr: 6243, status: "open",
+    what: "Keep block results when an app returns an empty app hash.",
+  },
+  {
+    repo: "starkware-libs/cairo", pr: 10563, status: "open",
+    what: "Report infinitely expanding types instead of overflowing the compiler’s stack.",
   },
   {
     repo: "cosmos/evm", pr: 1320, status: "open",
     what: "Stop ERC-20 precompile transfers from reverting when an app wraps its bank keeper.",
   },
   {
-    repo: "near/nearcore", pr: 17139, status: "open",
-    what: "Return errors when a node can’t retrieve extra blocks during state sync.",
+    repo: "cosmos/evm", pr: 1439, status: "open",
+    what: "Accept transactions after a restart, before the first new block.",
   },
   {
     repo: "cosmos/evm", pr: 1317, status: "open",
@@ -85,12 +117,16 @@ export const upstream: Upstream[] = [
     what: "Document how FlushToCacheCtx handles errors and test that behavior.",
   },
   {
-    repo: "aptos-labs/aptos-core", pr: 21238, status: "open",
-    what: "Report disk metrics once per device to avoid double counting mount points.",
+    repo: "near/nearcore", pr: 17246, status: "open",
+    what: "Raise the priority of a pending contract compilation when a more urgent caller needs it.",
   },
   {
-    repo: "RustCrypto/SSH", pr: 685, status: "open",
-    what: "Clear passphrases and key material from memory after reading PuTTY keys.",
+    repo: "ethereum/go-ethereum", pr: 36512, status: "open",
+    what: "Reject node records with non-canonical RLP values.",
+  },
+  {
+    repo: "aptos-labs/aptos-core", pr: 21238, status: "open",
+    what: "Report disk metrics once per device to avoid double counting mount points.",
   },
   {
     repo: "zkcrypto/bls12_381", pr: 176, status: "open",
