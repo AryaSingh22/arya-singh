@@ -1,0 +1,81 @@
+[
+  {
+    "title": "Mathematicians vs. Levent Alpöge: Is AI Solving Math Faster Than Humans Can Accept It?",
+    "intro": "A proof of one of mathematics’ most famous problems arrived as 17.4 million lines of code. Weeks later, hundreds of researchers were debating how discoveries like this should be released. The argument is about much more than AI getting the answer right.",
+    "sections": [
+      {
+        "heading": "From a century-old problem to millions of lines of code",
+        "paragraphs": [
+          "On November 20, 2026, Anthropic mathematician Levent Alpöge announced a proof of the Riemann Hypothesis, a conjecture dating to 1859 about the zeros of a function closely connected to prime numbers. He worked with Claude, using an internal model. Independent verification by the Lean community and MIT mathematician Andrew Sutherland established that the formal proof checked out.",
+          "Then came December. Alpöge and collaborators announced 41 statements, including results related to the abc and Vojta conjectures. After the proofs were released, Sutherland reported that 448 independent checks passed. The pace was remarkable. The way the work was shared was not universally welcomed."
+        ],
+        "image": "01-breakthroughs.png",
+        "alt": "Timeline: November 20, 17.4 million lines for the Riemann proof; December 7–16, 41 published statements checked; late December, 18.16 million lines in a separate submission."
+      },
+      {
+        "heading": "Why Lean changes the equation",
+        "paragraphs": [
+          "Lean is an open-source programming language and proof assistant. A mathematician can express a theorem as code; Lean’s kernel checks whether the logical steps establish it. Mathlib supplies a shared library of established mathematics. AI can search for arguments, reuse that library and get precise feedback when a proposed proof fails.",
+          "This is where programming and mathematics meet. Instead of relying on a fluent AI explanation, researchers can ask for a formal proof and independently check it. But there are two distinct questions: does the formal proof establish the stated theorem, and does that statement actually capture the mathematical problem we care about?"
+        ],
+        "image": "02-lean.png",
+        "alt": "AI proposes a candidate argument, Lean checks its logical proof steps, and humans review meaning and insight. Mathlib supplies a shared foundation."
+      },
+      {
+        "heading": "Why the backlash is about more than credit",
+        "paragraphs": [
+          "On December 15, the Advisory Group on Mathematics and Artificial Intelligence criticized the release practices: missing readable explanations, unclear research resources, delayed proofs and identifiers replaced with meaningless names. The next day, University of Connecticut professor Álvaro Lozano-Robledo published an open letter urging colleagues to stop collaborating with Alpöge.",
+          "The criticism is not simply that AI helped. Independent mathematicians want to understand the ideas, assess the contribution of human and machine, and build on the work without privileged access to unreleased models. Alpöge later apologized for his conduct and cited concerns about cryptographic implications of some results. Responsible disclosure matters too; it does not eliminate the need for eventual explanation."
+        ],
+        "image": "03-transparency.png",
+        "alt": "Two goals: speed of discovery through machine-checkable proofs and rapid exploration; scientific openness through readable explanations, model and compute disclosure, and reusable methods."
+      },
+      {
+        "heading": "18 million lines later, the same question returns",
+        "paragraphs": [
+          "A separate anonymous GitHub repository, constantterm/gln, appeared in late December with 18,164,373 lines of Lean and sweeping claims involving the Langlands program. As of December 30, Sutherland reported six of eight checks passed; two could not give a verdict because the export was too large. No check rejected it. That is not a measure of the percentage of mathematical conjectures proved: the correspondence between the author’s formal definitions and the original conjectures still requires scrutiny.",
+          "I do not think mathematics should slow down to preserve familiar ways of working. But neither should scientific progress become a race to produce impressive proof archives first. A verified result is valuable. A result that others can understand, reproduce and extend is more valuable still."
+        ],
+        "image": "04-checks.png",
+        "alt": "Of eight checks on the 18.16-million-line submission, six passed and two gave no verdict. This is not the share of conjectures proven."
+      }
+    ],
+    "sources": [
+      [
+        "Riemann verification — Andrew Sutherland, MIT",
+        "https://math.mit.edu/~drew/grh/"
+      ],
+      [
+        "December results — independent verification",
+        "https://math.mit.edu/~drew/alpoge-anon-claude/"
+      ],
+      [
+        "Lean and Mathlib — official project",
+        "https://lean-lang.org/"
+      ],
+      [
+        "AGMAI statement, Dec 15",
+        "https://agmai.org/"
+      ],
+      [
+        "Álvaro Lozano-Robledo’s open letter, Dec 16",
+        "https://proofsandprompts.com/2026/12/16/condemn-alpoge-and-anthropics-anti-scientific-behavior/"
+      ],
+      [
+        "Alpöge’s response and security concerns",
+        "https://www.businessinsider.com/levent-alpoge-anthropic-math-apology-2026-12"
+      ],
+      [
+        "Langlands submission — independent verification",
+        "https://math.mit.edu/~drew/gln/"
+      ]
+    ],
+    "seo_title": "AI Mathematics, Lean and the Levent Alpöge Controversy",
+    "seo_description": "Claude’s Riemann proof, Lean verification, the mathematicians’ backlash and an 18-million-line Langlands submission: what openness means for AI research.",
+    "slug": "ai-mathematics-lean-alpoge",
+    "author": "Arya Singh",
+    "researchAsOf": "2026-12-30",
+    "publishedDate": null,
+    "coverAlt": "The proof is in the code, but what about understanding? A checkmark beside lines of code."
+  }
+]

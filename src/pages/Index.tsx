@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArticlesPanel } from "@/components/x/ArticlesPanel";
 import { CaseStudy } from "@/components/x/CaseStudy";
 import { Contact } from "@/components/x/Contact";
 import { Dragon } from "@/components/x/Dragon";
@@ -75,6 +76,9 @@ const Index = () => {
               <Approach span={6} min={460} text={approach} />
               <Tools span={6} min={460} />
             </Row>
+
+            <SectionTitle id="articles">Articles</SectionTitle>
+            <Row><ArticlesPanel /></Row>
           </div>
         </main>
         <Contact />

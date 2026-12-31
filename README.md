@@ -21,6 +21,7 @@ npm run dev
 
 ```sh
 npx tsc --noEmit -p tsconfig.app.json
+npm run articles:test
 npm run lint
 npm run build
 npm run preview
@@ -45,3 +46,11 @@ Everything he does is set in `src/components/x/sets.ts`: where the moon and clou
 The live scenes load after the page. Until then, in browsers without WebGL 2 or OffscreenCanvas, or when a visitor pauses him, the still pictures in `public/dragon/` stand in. If you change how a scene opens, export new stills to match. He also appears in `public/og-image.png`.
 
 He moves for everyone, and the button in the header pauses him. For visitors who ask for less motion he flies slower, nothing shakes or flashes, and he only comes up close after they press Crash it.
+
+## Articles and organic discoverability
+
+- Edit `src/content/articles.json`, newest article first; place its cover and section images in `public/articles/<slug>/`. The homepage shows the newest article and links to the complete archive. The generator runs at dev/build time and creates static, crawlable HTML detail/index pages (including links, per-page metadata and BlogPosting structured data) and `sitemap.xml`. No database, paid services or client JavaScript are required to read an article.
+- Set `publishedDate` only to the actual publication date (ISO YYYY-MM-DD); leave it null before first publication. The clearly labeled research cutoff is not the publication date. Vercel preview/development builds emit a noindex meta tag on article pages; verify the deployed preview's indexing protection. Production uses the existing canonical domain and omits preview noindex.
+- After an approved production deployment, verify direct links, the public sitemap and robots.txt. In [Google Search Console](https://search.google.com/search-console), add the existing canonical URL-prefix property `https://arya-singh-phi.vercel.app/` if not already present and verify ownership using an authorized method. Submit `sitemap.xml`, inspect the homepage, article listing and article URL, and request indexing where available. Use [Rich Results Test](https://search.google.com/test/rich-results) to validate the article markup. Track Search Console clicks/impressions and indexing; indexing, rich results, placement in AI answers and ranking are not guaranteed. No hosting migration or paid GCP/ads required.
+
+Google's guidance: [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), [article structured data](https://developers.google.com/search/docs/appearance/structured-data/article), and [AI search visibility](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
