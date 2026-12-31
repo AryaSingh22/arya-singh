@@ -17,6 +17,16 @@ try {
   generate("production");
   const listing = read("public/articles/index.html");
   const sitemap = read("public/sitemap.xml");
+  const homepage = read("index.html");
+  const graph = JSON.parse(homepage.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])["@graph"];
+  const person = graph.find(x => x["@type"] === "Person");
+  assert.equal(person.name, "Arya Singh");
+  assert.equal(person["@id"],site + "/#arya-singh");
+  assert.deepEqual(person.sameAs, ["https://github.com/AryaSingh22","https://www.linkedin.com/in/arya-singh-322757257/","https://x.com/ARYA_SINGH_BAIS"]);
+  assert.equal(graph.find(x => x["@type"] === "ProfilePage").mainEntity["@id"],person["@id"]);
+  const collection = JSON.parse(listing.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+  assert.equal(collection["@type"], "CollectionPage");
+  assert.equal(collection.mainEntity.itemListElement.length,articles.length);
   assert.equal(new Set(articles.map(a=>a.slug)).size, articles.length);
   assert.equal(articles.length, 5);
   for (const a of articles) {
@@ -29,6 +39,8 @@ try {
     assert.equal(json["@type"], "BlogPosting");
     assert.equal(json.headline, a.title);
     assert.equal(json.author.name, a.author);
+    assert.equal(json.author["@id"], site + "/#arya-singh");
+    assert.equal(json.isPartOf["@id"], site + "/#website");
     assert.equal(json.url, url);
     assert.equal(json.datePublished, a.publishedDate || undefined);
     assert.ok(!html.includes('content="noindex,follow"'));
