@@ -6,6 +6,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const articles = JSON.parse(readFileSync(join(root, "src/content/articles.json"), "utf8"));
 const site = "https://arya-singh-phi.vercel.app";
 const indexUrl = "/articles/";
+const authorId = site + "/#arya-singh";
+const websiteId = site + "/#website";
 const escape = (str) => String(str).replace(/[&<>"']/g, (ch) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[ch]);
@@ -37,6 +39,7 @@ const shell = ({title, description, canonical, image, imageAlt, imageWidth, imag
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:type" content="${type}">
+  <meta property="og:site_name" content="Arya Singh">
   <meta property="og:url" content="${escape(canonical)}">
   <meta property="og:image" content="${escape(image)}">
   <meta property="og:image:alt" content="${escape(imageAlt)}">
@@ -80,7 +83,8 @@ for (const a of articles) {
   const schema = {"@context": "https://schema.org", "@type": "BlogPosting",
     headline: a.title, description: a.seo_description, inLanguage: "en",
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical }, url: canonical,
-    author: {"@type": "Person", name: a.author, url: site + "/"},
+    author: {"@type": "Person", "@id": authorId, name: a.author, url: site + "/"},
+    publisher: {"@id": authorId}, isPartOf: {"@id": websiteId},
     image: filenames.length ? filenames.map(f => site + imgPath(a, f)) : [image],
     ...(a.publishedDate ? {datePublished: a.publishedDate} : {}),
     ...(a.originalDate ? {isBasedOn: a.originalUrl} : {}),
@@ -115,6 +119,7 @@ for (const a of articles) {
 writeFileSync(join(root,"public","articles","index.html"),shell({
   title: "Articles | Arya Singh", description: "Articles by Arya Singh on AI security, mathematics, cryptography, and software engineering.",
   canonical: site + indexUrl, image: site + "/og-image.png", imageAlt: "Arya Singh portfolio",
+  schema: {"@context": "https://schema.org", "@type": "CollectionPage", "@id": site + indexUrl, url: site + indexUrl, name: "Articles by Arya Singh", isPartOf: {"@id": websiteId}, author: {"@type": "Person", "@id": authorId, name: "Arya Singh", url: site + "/"}, mainEntity: {"@type": "ItemList", itemListElement: articles.map((a, i) => ({"@type": "ListItem", position: i + 1, url: site + slugPath(a), name: a.title}))}},
   body: `<section class="article-list"><h1>Articles</h1><p>Longer reads on software engineering, AI, cryptography and open research.</p>${articles.map(feature).join("\n")}</section>`,
 }));
 writeFileSync(join(root,"public","sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/",indexUrl,...articles.map(slugPath)].map(p=>`  <url><loc>${site+p}</loc></url>`).join("\n")}\n</urlset>\n`);
