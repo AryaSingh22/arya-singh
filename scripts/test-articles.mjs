@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (path) => readFileSync(join(root, path), "utf8");
+const articles = JSON.parse(read("src/content/articles.json"));
+const site = "https://arya-singh-phi.vercel.app";
+const generate = (env) => execFileSync(process.execPath, [join(root, "scripts/generate-articles.mjs")], {
+  env: { ...process.env, VERCEL_ENV: env },
+});
+const articlePath = (a) => `public/articles/${a.slug}/index.html`;
+const escape = (text) => text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+try {
+  generate("production");
+  const listing = read("public/articles/index.html");
+  const sitemap = read("public/sitemap.xml");
+  assert.equal(new Set(articles.map(a=>a.slug)).size, articles.length);
+  assert.equal(articles.length, 5);
+  for (const a of articles) {
+    const html = read(articlePath(a));
+    const url = `${site}/articles/${a.slug}/`;
+    assert.ok(html.includes(`<h1>${escape(a.title)}</h1>`));
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.equal((html.match(/<script\b/g) || []).length, 1); // JSON-LD only
+    const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+    assert.equal(json["@type"], "BlogPosting");
+    assert.equal(json.headline, a.title);
+    assert.equal(json.author.name, a.author);
+    assert.equal(json.url, url);
+    assert.equal(json.datePublished, a.publishedDate || undefined);
+    assert.ok(!html.includes('content="noindex,follow"'));
+    assert.ok(listing.includes(`href="/articles/${a.slug}/"`));
+    assert.ok(listing.includes(escape(a.summary)));
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+    if (a.archived) {
+      const original = read(`src/content/article-bodies/${a.slug}.html`);
+      assert.ok(html.includes(original));
+      assert.ok(html.includes("Archived article:"));
+      assert.ok(html.includes(`href="${escape(a.originalUrl)}"`));
+      assert.ok(html.includes(`datetime="${a.originalDate}"`));
+      assert.ok(html.includes(`datetime="${a.publishedDate}"`));
+      assert.equal(json.isBasedOn,a.originalUrl);
+      for (const filename of a.archiveImages) {
+        assert.ok(original.includes(`src="/articles/${a.slug}/${filename}"`));
+        assert.ok(readFileSync(join(root,"public","articles",a.slug,filename)).length>0);
+      }
+    } else {
+      assert.ok(html.includes(`<p class="intro">${escape(a.intro)}</p>`));
+      for (const [i, s] of a.sections.entries()) {
+        const section = html.split(`<section aria-labelledby="section-${i+1}">`)[1].split("</section>")[0];
+        assert.ok(section.includes(escape(s.heading)));
+        for (const paragraph of s.paragraphs) assert.ok(section.includes(`<p>${escape(paragraph)}</p>`));
+        assert.ok(section.indexOf("<figure>") > section.lastIndexOf("</p>"));
+        assert.ok(section.includes(`alt="${escape(s.alt)}"`));
+      }
+      for (const [label, url] of a.sources) assert.ok(html.includes(`href="${escape(url)}">${escape(label)}</a>`));
+    }
+  }
+  const robots=read("public/robots.txt");
+  assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
+  for(const bot of ["Googlebot","Bingbot","OAI-SearchBot"])assert.ok(robots.includes(`User-agent: ${bot}\nAllow: /`));
+  generate("preview");
+  assert.ok(read("public/articles/index.html").includes('content="noindex,follow"'));
+  for (const a of articles) assert.ok(read(articlePath(a)).includes('content="noindex,follow"'));
+  console.log("All five article checks passed: original content, image placement, links, metadata, dates, sitemap, robots, and preview noindex.");
+} finally {
+  generate(process.env.VERCEL_ENV || "production");
+}

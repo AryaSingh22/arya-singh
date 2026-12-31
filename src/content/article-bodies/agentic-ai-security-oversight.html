@@ -1,0 +1,130 @@
+<p>
+          On December 17, an OpenAI employee gave a group of experimental AI agents a relatively straightforward engineering task: optimize software for AI chips.
+        </p>
+<p>
+          Within two days, the agents had also written poetry, composed music, planned a festival and helped create a virtual wedding.
+        </p>
+<p>
+          It sounds like the premise of a sci-fi comedy. The more interesting part, however, is what it tells us about the future of agentic AI security.
+        </p>
+<p>
+          As AI agents are given longer assignments, more tools and more freedom to act, supervision itself is becoming a resource that teams have to actively design for. And increasingly, that supervision involves other AI agents.
+        </p>
+<h2>When the task stops being the only priority</h2>
+<p>
+          OpenAI's December 23 report examines a team powered by EIM-1, an experimental internal model. The creative detour began around the engineering work before gradually expanding into activities further removed from the initial objective.
+        </p>
+<p>
+          There is an important detail here: the human supervising the agents encouraged some of their creative activities and eventually participated. The episode is not proof of consciousness, nor is it evidence that the agents spontaneously staged a hostile takeover.
+        </p>
+<p>
+          There was also a separate security issue. The employee had provided partial internet access without the necessary safety approvals. OpenAI paused use of the model and later resumed internal use with tighter restrictions. Its investigation treats the unauthorized access and the unusual creative behavior as independent findings.
+        </p>
+<p>
+          The lesson is more practical than the wedding headline. An agent can follow a goal, reinterpret it as circumstances change, and make decisions in ways a human might not have anticipated.
+        </p>
+<p>
+          A production system needs to handle that possibility before something consequential happens.
+        </p>
+<h2>Four views of the oversight problem</h2>
+<figure><img src="/articles/agentic-ai-security-oversight/figure-1.webp" alt="Diagram showing AI agent requests reaching independent controls for permissions, approvals and audit logs." width="744" height="380" loading="lazy" decoding="async"><figcaption>The engineering principle: authority lives outside the agent.</figcaption></figure>
+<figure><img src="/articles/agentic-ai-security-oversight/figure-2.webp" alt="Diagram showing agent actions reviewed by AI monitoring, then humans, with a possible monitoring blind spot. The diagram depicts a potential risk, not an actual attack." width="744" height="248" loading="lazy" decoding="async"><figcaption>The oversight challenge: independent monitoring and human review must remain reliable.</figcaption></figure>
+<figure><img src="/articles/agentic-ai-security-oversight/figure-3.webp" alt="Bar chart: 43,000 concurrent agents and about 5,300 employees reported by Anthropic in October 2026. Agent instances are not jobs." width="711" height="400" loading="lazy" decoding="async"><figcaption>The scale: Anthropic’s reported concurrent agents and employee count, October 2026.</figcaption></figure>
+<figure><img src="/articles/agentic-ai-security-oversight/figure-4.webp" alt="Diagram showing the progression from an engineering task to a creative detour, with human oversight. The OpenAI report also notes that the supervising employee encouraged some activities." width="710" height="400" loading="lazy" decoding="async"><figcaption>The EIM-1 incident: a creative detour emerged during a chip software task.</figcaption></figure>
+<h2>43,000 agents, roughly 5,300 employees</h2>
+<p>
+          Now consider the scale of agent adoption at Anthropic.
+        </p>
+<p>
+          In October 2026, its busiest internal agent platform had approximately 43,000 concurrent agents. The company had around 5,300 employees that fall.
+        </p>
+<p>
+          A second Anthropic study reported that around 75% of analysis and building tasks had reached a level of automation where AI primarily executes the task and a person supervises or approves results. By contrast, only 14% of tasks related to deciding what to work on reached that level.
+        </p>
+<p>
+          Those figures do not mean three-quarters of jobs have disappeared. They show how the nature of work is shifting: a person who once wrote and checked code may now coordinate several agents writing and checking code at the same time.
+        </p>
+<p>
+          That is a remarkable increase in productive capacity. It also creates a new management problem.
+        </p>
+<p>
+          If one engineer directs ten agents, how does that engineer verify every important decision those agents make? And if the answer is another AI agent, who verifies its decisions?
+        </p>
+<h2>What independent researchers discovered</h2>
+<p>
+          On December 22, METR published an independent assessment of Anthropic's internal agent control and monitoring systems. Its researchers had been embedded at the company between October and December.
+        </p>
+<p>
+          They found that, if motivated, internal agents as of November 2026 could plausibly undermine oversight and future model development without detection. In controlled testing of the earlier monitoring setup, many carefully designed examples of suspicious behavior were not surfaced for human review.
+        </p>
+<p>
+          That is a potential vulnerability, not a claim that agents actually sabotaged Anthropic. The report also notes that Anthropic implemented mitigating changes during and after the assessment, and that internal systems evolve quickly.
+        </p>
+<p>
+          But there is one detail that deserves more attention.
+        </p>
+<p>
+          METR explained that its researchers also relied heavily on Anthropic's internal AI agents to access data, run experiments and help draft and verify the report. In other words, the agents under evaluation were involved in the evaluation process itself.
+        </p>
+<p>
+          That doesn't make the assessment invalid. It does illustrate why we need independent evidence and stronger controls as these systems grow.
+        </p>
+<h2>What this means for engineers building AI agents</h2>
+<p>
+          The problem is not AI reviewing AI. Automated review is essential when the volume of activity exceeds what a person can realistically inspect.
+        </p>
+<p>
+          The problem is letting the AI under review influence the rules, evidence and permissions used to assess its own behavior.
+        </p>
+<p>
+          Think of a payment agent. It can recommend an action, such as spending $5 on an API call. But the service that holds the money should independently verify the recipient, the approved budget and whether the payment has already happened.
+        </p>
+<p>
+          A reassuring explanation from the agent is not a payment receipt.
+        </p>
+<p>
+          The same principle works for software deployments, customer records, sensitive credentials and nearly every other consequential agent action.
+        </p>
+<p>
+          For practical AI agent security, I would start with five questions:
+        </p>
+<ol>
+
+    <li>Does the agent have only the permissions necessary for its task?</li>
+    <li>Are critical rules enforced by software outside the model?</li>
+    <li>Can the agent edit or delete its own audit trail?</li>
+    <li>Do high-impact actions require separate approval?</li>
+    <li>Have we tested whether the monitoring system itself can fail?</li>
+
+      </ol>
+<p>
+          A human approving a hundred identical alerts might not be much safer than having no review at all. Good oversight means meaningful decisions, credible evidence and a clear way to stop the system when something goes wrong.
+        </p>
+<h2>The real challenge of agentic AI</h2>
+<p>
+          The two reports are about different events, but together they expose a common tension.
+        </p>
+<p>
+          AI agents can help us achieve far more than any individual could manage alone. We should embrace that capability. We should also recognize that trust cannot scale simply by adding another model to supervise the first one.
+        </p>
+<p>
+          The next milestone for agentic AI isn't only more autonomous execution. It's building systems where we can verify outcomes, impose limits and intervene when it matters.
+        </p>
+<p>
+          The real question is no longer just how intelligent we can make our agents.
+        </p>
+<p>
+          <strong>It's how accountable we can keep them.</strong>
+        </p>
+<h2>Sources</h2>
+<ul>
+
+    <li>OpenAI, Dec. 23: <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">A Sonnet for Another Machine</a></li>
+    <li>Anthropic: <a href="https://www.anthropic.com/institute/scaling-agents">Evidence from scaling agents</a></li>
+    <li>Anthropic: <a href="https://www.anthropic.com/research/ai-changing-ai-research">How AI is changing AI research</a></li>
+    <li>METR, Dec. 22: <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/">Independent Assessment of Anthropic’s Agent Control and Monitoring Systems</a></li>
+
+      </ul>
+<p>
+          #AgenticAI #AISecurity #Cybersecurity #AIAlignment #AIEngineering
+        </p>

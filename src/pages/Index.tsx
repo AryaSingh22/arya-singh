@@ -1,14 +1,15 @@
 import { useState } from "react";
+import { ArticlesPanel } from "@/components/x/ArticlesPanel";
 import { CaseStudy } from "@/components/x/CaseStudy";
 import { Contact } from "@/components/x/Contact";
 import { Dragon } from "@/components/x/Dragon";
 import { Header } from "@/components/x/Header";
 import { Hero } from "@/components/x/Hero";
-import { Approach, JobPanel, ListPanel, ProjectPanel, PullRequests, Row, SectionTitle, Tools } from "@/components/x/modules";
+import { Approach, JobPanel, ProjectPanel, PullRequests, Row, SectionTitle, Tools } from "@/components/x/modules";
 import { SmoothScroll } from "@/components/x/SmoothScroll";
 import { StageContext, useStage } from "@/components/x/useStage";
 import { firstTrial } from "@/content/cases";
-import { approach, now, projects, work } from "@/content/site";
+import { approach, projects, work } from "@/content/site";
 
 const pausedKey = "dragon-paused";
 function wasPaused() {
@@ -49,7 +50,7 @@ const Index = () => {
               <CaseStudy trial={trial} onTry={(id, fixed) => setTrial(({ run }) => ({ id, fixed, run: run + 1 }))} />
               <Row>
                 <PullRequests span={7} min={520} count={6} />
-                <ListPanel span={4} min={300} title="Right now" items={now} />
+                <ArticlesPanel />
               </Row>
 
               <SectionTitle id="work">Work</SectionTitle>
@@ -75,6 +76,7 @@ const Index = () => {
               <Approach span={6} min={460} text={approach} />
               <Tools span={6} min={460} />
             </Row>
+
           </div>
         </main>
         <Contact />

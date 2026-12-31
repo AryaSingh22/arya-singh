@@ -1,0 +1,229 @@
+<p>
+          Encryption is not broken. But 2026 put the mathematics behind digital security under more pressure than at any time in a generation, and the past two weeks turned that pressure into headlines.
+        </p>
+<p>
+          Every card payment, bank login, software update and blockchain transaction relies on a few mathematical problems being hard to solve. That reliance is invisible by design.
+        </p>
+<p>
+          This year it became visible. On paper, the quantum computer needed to break RSA-2048 shrank from about a million qubits to about 22,600 in under 18 months. An AI model broke a post-quantum signature candidate in about 60 hours. And in late November, rumors that an AI lab had cracked RSA spread from a research blog to millions of social feeds, before Anthropic published what it had actually found: a theoretical attack on the lattice mathematics behind the new standards.
+        </p>
+<p>
+          As someone who works with cryptography every day, I want to separate what is verified from what is rumored, put the real numbers on the table, and explain why lattice-based cryptography remains the right path, in plain language.
+        </p>
+<h2>The quantum clock: RSA-2048 on paper</h2>
+<p>
+          No quantum computer can break RSA-2048 today, but on paper the machine needed keeps getting smaller, fast.
+        </p>
+<figure><img src="/articles/rsa-2048-ai-cryptanalysis-lattices/figure-1.webp" alt="Chart of paper estimates for physical qubits required to break RSA-2048, from about one billion in 2012 to 22,593 in October 2026. Estimates assume different hardware and no such machine exists yet." width="711" height="400" loading="lazy" decoding="async"></figure>
+<p>
+          RSA-2048 protects much of the web, banking and email. Breaking it means running Shor's algorithm on a large, error-corrected quantum computer. The recent drops came from smarter algorithms and error correction, not bigger machines: <a href="https://blog.google/security/tracking-cost-of-quantum-factori/">Google's 2025 work</a>, <a href="https://postquantum.com/quantum-research/quantum-breakthrough-rsa-2048/">Iceberg Quantum's design</a> in February 2026, and <a href="https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/">Alice &amp; Bob's cat-qubit design</a> in October 2026, which would need about 3.14 days of runtime.
+        </p>
+<p>
+          Two honest caveats. These are paper designs on hardware nobody has built, and each assumes a different design, so they are not one neat line of progress. Alice &amp; Bob themselves say substantial engineering challenges remain, and expect hardware and requirements to meet in the early 2030s.
+        </p>
+<p>
+          So the headline is not "RSA is broken." It is "the gap is closing faster than we planned."
+        </p>
+<h2>Lattice cryptography, in plain language</h2>
+<p>
+          Lattice-based cryptography is the main replacement for RSA and elliptic curves, and it is already deployed at scale.
+        </p>
+<p>
+          Picture a field of evenly spaced dots, like a slanted grid. Drop a pin anywhere and ask: which dot is closest? In two dimensions you can see it instantly. Now imagine that grid in 500 or 1,000 dimensions. As far as anyone knows, no computer, classical or quantum, can find the nearest dot efficiently at the sizes used in practice.
+        </p>
+<p>
+          The trick that turns this into a security system is that one grid can be described in two ways:
+        </p>
+<ul>
+
+    <li><strong>A good description:</strong> short, tidy directions. With these, finding the nearest dot is easy. This is the private key.</li>
+    <li><strong>A bad description:</strong> long, skewed directions that build the exact same grid. With these, the puzzle is hopeless. This is the public key.</li>
+
+      </ul>
+<p>
+          The deployed standards use a version called Learning With Errors. Think of school algebra: 2x + 7y = 41 and 4x + y = 17 are easy to solve. Now add a small random error to every answer, publishing 42 and 16 instead, and use hundreds of unknowns. Clean equations turn into a needle in a haystack. Whoever holds the secret can strip the noise away; everyone else sees noise.
+        </p>
+<p>
+          One distinction matters for the rest of this article:
+        </p>
+<ul>
+
+    <li><strong>Structured lattices</strong> add a repeating algebraic pattern that makes keys smaller and operations faster. ML-KEM and ML-DSA use them.</li>
+    <li><strong>Unstructured lattices</strong> have no such pattern. They are slower and bulkier, but they give an attacker less to work with.</li>
+
+      </ul>
+<p>
+          Why trust lattices at all? Shor's algorithm, the quantum method that breaks RSA, has no known equivalent against these problems. NIST's public competition began in 2016 and produced the <a href="https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards">first three standards</a> in August 2024. Adoption is already broad: Cloudflare's Bas Westerbaan <a href="https://casrai.org/news/anthropic-post-quantum-lattice-cryptography-research-nist-standards-2026">reports</a> that 73% of human web traffic to Cloudflare is now post-quantum encrypted.
+        </p>
+<figure><img src="/articles/rsa-2048-ai-cryptanalysis-lattices/figure-2.webp" alt="Table of post-quantum standards as of December 2026: ML-KEM and ML-DSA based on structured lattices, SLH-DSA on hash functions, FN-DSA draft, and HQC selected as a backup." width="744" height="389" loading="lazy" decoding="async"></figure>
+<p>
+          NIST deliberately keeps backups built on different mathematics, so the world is not betting everything on lattices. As the rest of this article shows, that decision is aging well.
+        </p>
+<h2>AI as a cryptanalyst: HAWK falls in 60 hours</h2>
+<p>
+          The first AI warning came in July, and it hit a post-quantum candidate, not RSA. On July 28, 2026, Anthropic's Frontier Red Team published <a href="https://anthropic.com/research/discovering-cryptographic-weaknesses">Discovering cryptographic weaknesses with Claude</a>, describing two results from its restricted model, Claude Mythos Preview.
+        </p>
+<ul>
+
+    <li><strong>HAWK</strong>, a post-quantum signature candidate in NIST's process. Its security rests on a different lattice problem from ML-KEM and ML-DSA, the Lattice Isomorphism Problem. The model found a hidden symmetry in HAWK's lattice that researchers knew would be dangerous but had never shown to exist. It halves HAWK's effective key size: for HAWK-256, the cost of full key recovery fell from about 2^64 operations to about 2^38. The work took about 60 hours over a week and roughly $100,000 of compute. The next day, the HAWK team <a href="https://thehackernews.com/2026/07/claude-ai-just-cracked-post-quantum.html">withdrew it</a> from NIST's process.</li>
+    <li><strong>AES</strong>, the cipher that protects most stored data. The attack targets a deliberately weakened 7-round version (real AES-128 uses 10 rounds) and runs 200 to 800 times faster than the previous best. Full AES is not broken; Anthropic estimates the attack would still cost hundreds of millions of dollars.</li>
+
+      </ul>
+<p>
+          What it meant:
+        </p>
+<ul>
+
+    <li><strong>Nothing deployed was broken.</strong> Anthropic stated the HAWK attack was specific to HAWK and did not affect lattice-based cryptography in general.</li>
+    <li><strong>The review process worked.</strong> HAWK fell as a candidate, years before it could have reached production.</li>
+    <li><strong>The pace changed.</strong> HAWK had survived two years of expert human review. An AI improved the best attack in 60 hours.</li>
+
+      </ul>
+<h2>The rumor mill: self-improving AI and secret breaks</h2>
+<p>
+          Two claims have dominated recent months. Both deserve a straight answer about what is verified and what is not.
+        </p>
+<p>
+          <strong>Claim 1: leading labs have achieved recursive self-improvement (RSI).</strong> RSI means an AI system that can design and build a more capable successor on its own, which then does the same.
+        </p>
+<ul>
+
+    <li><strong>Verified:</strong> AI already does much of the work of building AI. Anthropic <a href="https://www.anthropic.com/institute/recursive-self-improvement">reports</a> that Claude authored more than 80% of the code merged into its codebase as of May 2026. OpenAI <a href="https://www.helpnetsecurity.com/2026/09/07/openai-research-automation-intern/">says</a> it reached its goal of an "automated research intern" by September 2026 and is targeting an automated AI researcher by March 2028.</li>
+    <li><strong>Also verified:</strong> neither company claims RSI. Anthropic states it has not reached it, and calls it neither inevitable nor distant. OpenAI says it does not know how to achieve full RSI safely.</li>
+    <li><strong>Unverified:</strong> lab-by-lab posts on X claiming Google, Anthropic or OpenAI have "cracked" RSI. They <a href="https://digg.com/ai/ssd4hbcp">cite</a> no named insiders, documents or official statements.</li>
+    <li><strong>Worth watching:</strong> Anthropic has <a href="https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/">delayed</a> pretraining of its next model by at least six weeks, and CEO Dario Amodei has proposed a waiting period of "perhaps 60 to 90 days" before a more capable model can be used to improve the next one. He wrote that the delay was not due to any safety or security incident.</li>
+
+      </ul>
+<p>
+          The link to cryptography is direct: if AI accelerates its own research, it accelerates cryptanalysis too.
+        </p>
+<p>
+          <strong>Claim 2: teams inside AI labs can already break encryption.</strong>
+        </p>
+<ul>
+
+    <li>In October, computer scientist Scott Aaronson <a href="https://explainx.ai/blog/ai-labs-probing-cryptography-break-aaronson-drake-buterin-claimed-vs-verified-2026">wrote</a> that AI companies had "started, gingerly and discreetly" testing whether their internal models can break cryptography, citing unnamed sources.</li>
+    <li>On November 24 and 25, he said he was "virtually certain, from multiple reliable sources" that Anthropic, OpenAI or both were sitting on cryptography "bombshells," amid rumors of a fast factoring algorithm that would break RSA. He also <a href="https://dealroom.co/news/175858-ai-labs-likely-sitting-on-crypto-bombshells-aaronson-says/">cautioned</a> that the details may have been "mangled in a game of Telephone."</li>
+    <li>Elon Musk amplified a post claiming a frontier lab may have cracked RSA-2048. Ledger's CTO relayed similar rumors about elliptic curves, then <a href="https://pasqualepillitteri.it/en/news/36835/rsa-broken-by-ai-no-proof-openai-omega-9-4">described</a> the effect on curves in use as very small.</li>
+    <li>What arrived on November 30 was not an RSA break. It was Anthropic's lattice papers, covered next.</li>
+    <li>To date, no lab, paper or demonstration has publicly shown a break of RSA-2048 or the elliptic curves that secure wallets.</li>
+
+      </ul>
+<p>
+          My read: the rumors pointed at something real, but the real thing was narrower than the headlines. A claim without a named lab, a paper and a reproducible result is noise. Plan for the possibility anyway.
+        </p>
+<h2>What Anthropic actually published on November 30</h2>
+<p>
+          Anthropic released four theoretical papers on lattice cryptography, found using unreleased Claude models and backed by machine-checked Lean 4 proofs. It is the most important lattice news of the year, and it cuts both ways.
+        </p>
+<p>
+          <strong>The warning.</strong> The main paper, a <a href="https://casrai.org/news/anthropic-post-quantum-lattice-cryptography-research-nist-standards-2026">283-page monograph</a>, describes a quantum algorithm that solves certain structured-lattice problems, the family behind ML-KEM and ML-DSA, in quasi-polynomial time. In theory, that is far faster than any previously known method.
+        </p>
+<p>
+          <strong>Why it is not a threat today.</strong>
+        </p>
+<ul>
+
+    <li>Anthropic <a href="https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218">says</a> that "for real-world key sizes, the method is still dramatically slower than the methods that already exist," and that it tested whether the attack could threaten deployed schemes. It could not.</li>
+    <li>It needs a large-scale quantum computer. Cryptographer Chris Peikert said it would need a "perfectly efficient" galaxy-sized computer.</li>
+    <li>The speedup grows with the size of each lattice building block. ML-KEM and ML-DSA keep that size fixed at 256 and add security another way, so the speedup does not directly apply.</li>
+    <li>Anthropic <a href="https://cirg.org/statements/1/">reported</a> no improvement in classical attacks on mainstream lattice systems, and no quantum improvement against unstructured lattices.</li>
+
+      </ul>
+<p>
+          <strong>The reassurance.</strong> The other three papers strengthen the theoretical foundations of unstructured lattices. Anthropic says the results lower its long-term confidence in structured lattices, yet it still believes "ML-KEM and ML-DSA are two of the strongest public key algorithms available."
+        </p>
+<p>
+          <strong>The process.</strong> Anthropic shared the results with outside cryptographers on November 16 and briefed the US government before publishing. The Cryptography Incident Review Group, 21 cryptographers including Dan Boneh and Chris Peikert, <a href="https://cirg.org/statements/1/">concluded</a> that the attack "falls far short of compromising the current NIST standards" and urged organizations to keep migrating. Daniele Micciancio called delay "the biggest mistake organisations could make right now." Not everyone praised the handling: some cryptographers criticized the selective pre-release briefings and the fear cycle that preceded publication.
+        </p>
+<p>
+          The bottom line: structured lattices took a theoretical dent, unstructured lattices gained support, and nothing deployed needs to change today. The direction of travel is clear, though. AI is now producing serious results in the mathematics that cryptography rests on.
+        </p>
+<h2>Why cryptography survives by evolving</h2>
+<p>
+          Cryptography has never been "solved" once and for all. It stays safe by retiring weak locks before attackers get to them. HAWK is the latest name on a long list:
+        </p>
+<figure><img src="/articles/rsa-2048-ai-cryptanalysis-lattices/figure-3.webp" alt="Timeline of retired or withdrawn cryptography, including candidate HAWK in 2026, SIKE and Rainbow in 2022, SHA-1, MD5 and DES." width="744" height="375" loading="lazy" decoding="async"></figure>
+<p>
+          Review also guards against false alarms. In April 2024, a <a href="https://www.techtarget.com/searchSecurity/tip/RSAC-panel-debates-confidence-in-post-quantum-cryptography">claimed quantum attack on lattices</a> was withdrawn within days after reviewers found a bug in it.
+        </p>
+<p>
+          Every one of these was trusted by smart people before it fell. That is why the field's answer today is less about picking one perfect algorithm and more about <strong>crypto agility</strong>: building systems so the lock can be swapped without rebuilding the house.
+        </p>
+<p>
+          Governments now attach dates to this. A US executive order signed on June 22, 2026 gives federal high-value systems until the <a href="https://postquantum.com/quantum-security-pqc-news/page/4/">end of 2030 for key exchange and the end of 2031 for signatures</a>. NIST's transition plan <a href="https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/">deprecates</a> quantum-vulnerable algorithms such as RSA after 2030 and disallows them after 2035. Microsoft has brought its own target forward to <a href="https://thehackernews.com/search/label/Post-Quantum%20Cryptography?m=0">2029</a>.
+        </p>
+<p>
+          There is also a reason to move before any quantum computer exists: <strong>harvest now, decrypt later.</strong> Encrypted data captured today can be stored and opened years from now. For anything that must stay secret for a decade, such as medical, legal or state records, the clock is already running.
+        </p>
+<h2>What this means for you</h2>
+<p>
+          The right response is preparation, not panic, and that was the independent reviewers' message too: <a href="https://cirg.org/statements/1/">keep migrating</a>. Delaying only extends reliance on RSA and elliptic curves, which break with far fewer quantum resources than any lattice attack needs.
+        </p>
+<p>
+          <strong>If you use the internet:</strong> keep your browser, phone and apps updated. Much of your traffic is already protected by hybrid post-quantum key exchange.
+        </p>
+<p>
+          <strong>If you lead a team or a company:</strong>
+        </p>
+<ul>
+
+    <li>Inventory where RSA and elliptic curves live in your systems. You cannot replace what you have not listed.</li>
+    <li>Start with data that must stay secret for 10 years or more, because of harvest now, decrypt later.</li>
+    <li>Ask every vendor for a written post-quantum roadmap, including how quickly they can swap algorithms.</li>
+
+      </ul>
+<p>
+          <strong>If you build software:</strong>
+        </p>
+<ul>
+
+    <li>Use hybrids that combine schemes with different mathematical foundations, so a flaw in one does not sink you.</li>
+    <li>Use the highest security level your application can afford, such as ML-KEM-1024 and ML-DSA-87 for long-lived archives and certificate authorities.</li>
+    <li>Use vetted libraries and validated modules. Home-made cryptography fails faster than anything above.</li>
+    <li>Design for swaps: version key and signature formats so the next migration is a configuration change, not a rewrite.</li>
+
+      </ul>
+<p>
+          <strong>If you build on blockchains</strong>, this is personal. Every major chain signs with elliptic curves, and Alice &amp; Bob's newest estimate puts the 256-bit elliptic-curve problem at <a href="https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/">29,588 qubits and about 62 minutes</a>, on hardware nobody has built yet. Once a wallet has signed, its public key is on-chain, and that key is what a future quantum attacker would target. Project Eleven estimates about <a href="https://beincrypto.com/ethereum-solana-quantum-threat/">65% of Ether</a> sits in such exposed addresses.
+        </p>
+<p>
+          The cost of moving is size. Post-quantum signatures are much heavier, which means bigger transactions and higher fees:
+        </p>
+<figure><img src="/articles/rsa-2048-ai-cryptanalysis-lattices/figure-4.webp" alt="Table comparing public key and signature sizes in bytes: ECDSA secp256k1 33 and 64, Falcon 897 and about 666, ML-DSA-44 1,312 and 2,420." width="744" height="265" loading="lazy" decoding="async"></figure>
+<p>
+          The November 30 papers are already shaping chain roadmaps. The Ethereum Foundation has moved its target for quantum- and AI-resistant Layer 1 security to <a href="https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218">mid-2028</a>. Justin Drake argued the release vindicates hash-based roadmaps and invited other chains to skip lattice signatures in favor of hash-based ones. Vitalik Buterin urged researchers to develop alternative building blocks, at least as a backup.
+        </p>
+<h2>My take</h2>
+<p>
+          I don't read 2026 as the year cryptography failed. I read it as the year cryptography met a new kind of reviewer.
+        </p>
+<p>
+          Falling quantum estimates are researchers warning us while there is still time to act. HAWK's withdrawal and the November 30 papers are the review process working, only faster and with a new participant. The rumor cycle in between is a reminder that in security, a claim is not a result until there is a paper, a named source and something others can reproduce.
+        </p>
+<p>
+          What changes is the margin for complacency. Cryptography has always depended on clever people attacking it in public. Now some of those attackers are AI systems that work around the clock, and the labs building them are, so far, disclosing what they find. That is good news, provided our systems can change their algorithms quickly when the next result lands.
+        </p>
+<p>
+          So the question is no longer "is encryption dead?" It is "how fast can my systems switch to something stronger?" If the answer is "quickly," this year is good news.
+        </p>
+<p>
+          Where is your organization on this? I'd welcome your perspective in the comments.
+        </p>
+<h2>Sources</h2>
+<ul>
+
+    <li>Anthropic Frontier Red Team, <a href="https://anthropic.com/research/discovering-cryptographic-weaknesses">Discovering cryptographic weaknesses with Claude</a>, July 28, 2026</li>
+    <li>Cryptography Incident Review Group, <a href="https://cirg.org/statements/1/">Initial assessment of Anthropic's findings on lattice cryptography</a>, November 30, 2026</li>
+    <li>The Block, <a href="https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218">Anthropic releases lattice cryptography research</a>, December 1, 2026</li>
+    <li>CASRAI, <a href="https://casrai.org/news/anthropic-post-quantum-lattice-cryptography-research-nist-standards-2026">Anthropic lattice papers and NIST standards</a>, December 2026</li>
+    <li>Fortune, <a href="https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/">The RSA rumor and Anthropic's lattice papers</a>, December 1, 2026</li>
+    <li>Anthropic Institute, <a href="https://www.anthropic.com/institute/recursive-self-improvement">When AI builds itself</a>, updated September 18, 2026</li>
+    <li>Help Net Security, <a href="https://www.helpnetsecurity.com/2026/09/07/openai-research-automation-intern/">OpenAI's automated research intern</a>, September 7, 2026</li>
+    <li>explainx.ai, <a href="https://explainx.ai/blog/ai-labs-probing-cryptography-break-aaronson-drake-buterin-claimed-vs-verified-2026">AI and cryptography: claimed vs. verified</a>, October 8, 2026</li>
+    <li>Google, <a href="https://blog.google/security/tracking-cost-of-quantum-factori/">Tracking the cost of quantum factoring</a>, May 2025</li>
+    <li>PostQuantum.com, <a href="https://postquantum.com/quantum-research/quantum-breakthrough-rsa-2048/">Iceberg Quantum's estimate and caveats</a>, updated June 2026</li>
+    <li>The Quantum Insider, <a href="https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/">Alice &amp; Bob: 22,593 qubits to break RSA-2048</a>, October 29, 2026</li>
+    <li>NIST, <a href="https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards">First three finalized post-quantum standards</a>, August 2024; <a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption">HQC selected as backup</a>, March 2025</li>
+
+      </ul>

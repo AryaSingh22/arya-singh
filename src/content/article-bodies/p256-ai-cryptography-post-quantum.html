@@ -1,0 +1,110 @@
+<p>
+          For decades, there were two ways the cryptography securing the internet could fail: bad implementations, or quantum computers that don't exist yet at scale. This week added a third: AI.
+        </p>
+<p>
+          On Saturday, Anthropic and OpenAI confirmed that unreleased AI models helped them, working independently, find mathematical weaknesses in existing cryptography. Not bugs in code. Weaknesses in the foundations. By Tuesday, Anthropic had locked down Claude, browser makers had set deadlines, and the NSA was drafting rules on who gets to do this research at all.
+        </p>
+<p>
+          I build on cryptography every day. Here is what is confirmed, what isn't, and what builders should do now.
+        </p>
+<h2>What happened: AI cryptography research hit a wall in four days</h2>
+<p>
+          <strong>The disclosure.</strong> Both companies say the flaws are in the mathematical foundations of cryptosystems, not in implementations. Neither has named the affected algorithm. They say the findings don't affect NIST's post-quantum standards and pose no immediate threat to the public. Both have moved their own post-quantum migration deadlines to the first half of 2027. (<a href="https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/">SecurityWeek</a>)
+        </p>
+<p>
+          <strong>The browser and OS response.</strong> By March 2027, Chrome and Edge plan to show warnings on websites whose certificate chains use ECDSA P-256 CA keys. Microsoft plans to remove trust in P-256 root certificates from Windows in February 2027. Mozilla described the risk as an "immediate but narrow threat" to high-value targets from well-resourced state actors.
+        </p>
+<p>
+          <strong>The model restrictions.</strong> On Tuesday, Anthropic said it will stop customers from using its models to create new or improved code-breaking techniques. The ban covers today's standard algorithms, post-quantum algorithms, and the underlying math problems they rely on. It applies even to vetted members of Anthropic's Cyber Verification Program, and it is live across Claude Opus 5.5, Fable 5.2 and Mythos 5.2. (<a href="https://www.cnbc.com/2026/12/08/anthropic-claude-ai-cryptography.html">CNBC</a>, <a href="https://finance.yahoo.com/news/us-nsa-says-collaborating-ai-163647655.html">Reuters via Yahoo Finance</a>)
+        </p>
+<p>
+          <strong>The government response.</strong> Reuters reports the NSA has shared proposed rules with AI companies. Three measures are on the table: barring AI customers from advanced cryptography research, requiring US security clearances for sensitive AI-driven cryptography work, and giving the NSA a first look at significant findings. Google, OpenAI and Anthropic have reportedly already paused AI-powered cryptography research at the agency's request. Last week, the NSA and a coalition of tech firms also urged the world to adopt post-quantum encryption faster.
+        </p>
+<figure><img src="/articles/p256-ai-cryptography-post-quantum/figure-1.webp" alt="Timeline of AI cryptography news: Anthropic and OpenAI confirm weaknesses on 5 Dec, NSA restrictions reported on 6 Dec, Anthropic restricts Claude on 8 Dec, then Windows drops P-256 roots in Feb 2027 and Chrome and Edge warn on P-256 chains in Mar 2027." width="711" height="400" loading="lazy" decoding="async"></figure>
+<h2>P-256 and ECDSA: what we know and what we don't</h2>
+<p>
+          Here is the honest version: <strong>no one has officially said P-256 is broken.</strong>
+        </p>
+<p>
+          The P-256 link is an inference. Browsers and Windows are deprecating exactly that curve, on a tight timeline, right after the disclosure. Security researcher Bruce Schneier wrote that a reliable source told him P-256 was broken, but he said he didn't know the details.
+        </p>
+<p>
+          Two things are worth holding at once. A mathematical breakthrough does not automatically mean a practical attack. And the people with the most information are acting as if the deadline is real. Treat this as a migration deadline, not a reason to panic.
+        </p>
+<h2>Under the hood: why a crack in the math is worse than any bug</h2>
+<p>
+          Every elliptic curve signature, including ECDSA on P-256, rests on one hard problem: the elliptic curve discrete logarithm problem (ECDLP). Your public key is Q = d·G, a secret number d multiplied by a fixed base point G. Recovering d from Q should be infeasible.
+        </p>
+<p>
+          For a well-chosen 256-bit curve, the best known general attack is Pollard's rho, which needs about 2^128 group operations. That is where "128-bit security" comes from.
+        </p>
+<p>
+          <strong>A bug vs. a crack in the math.</strong> A bug lives in one implementation: a reused nonce, a timing leak, a missing point validation check. You patch the library and move on. A mathematical weakness means someone found an attack faster than 2^128 that works against every correct implementation. No patch fixes that. The only fix is a different algorithm.
+        </p>
+<p>
+          <strong>Not every curve is in the same boat.</strong> P-256, secp256k1 and Curve25519 are all 256-bit curves, but they are built differently:
+        </p>
+<ul>
+
+    <li><strong>P-256 (secp256r1):</strong> short Weierstrass form with a = −3 and a b coefficient generated from a seed whose origin was never explained.</li>
+    <li><strong>secp256k1:</strong> a = 0 and b = 7, which gives it an efficient endomorphism that speeds up verification. Bitcoin, Ethereum and Cosmos use it.</li>
+    <li><strong>Curve25519 / Ed25519:</strong> Montgomery and twisted Edwards forms with transparent parameter choices. Solana uses Ed25519.</li>
+
+      </ul>
+<p>
+          An attack that exploits the structure of one curve may not carry over to the others. An attack on ECDLP in general would hit all of them. We don't yet know which kind this is.
+        </p>
+<p>
+          <strong>Signatures are the hard part of post-quantum migration.</strong> Key exchange already has an answer: hybrid X25519MLKEM768 pairs classical X25519 with ML-KEM-768 (FIPS 203), so an attacker has to break both. Signatures are harder. An ML-DSA-44 signature (FIPS 204) is 2,420 bytes, against 64 bytes for ECDSA. Its public key is 1,312 bytes, against 33 bytes for a compressed ECDSA key. On a blockchain, where every byte of calldata costs gas, that is roughly 38x more data per signature.
+        </p>
+<figure><img src="/articles/p256-ai-cryptography-post-quantum/figure-2.webp" alt="Bar chart of signature sizes: ECDSA P-256 and Ed25519 at 64 bytes, Falcon-512 at 666 bytes, ML-DSA-44 at 2,420 bytes and SLH-DSA-128s at 7,856 bytes. ML-DSA-44 signatures are about 38x larger than ECDSA." width="711" height="400" loading="lazy" decoding="async"></figure>
+<h2>Why the AI cryptography restrictions matter</h2>
+<p>
+          Modern cryptography earned its trust through open attack. AES and elliptic curve cryptography are trusted because thousands of researchers spent years publicly trying to break them.
+        </p>
+<p>
+          That is why this week's restrictions are a big shift. Blocking AI from attacking today's algorithms is defensible while defenders catch up. Blocking it from attacking post-quantum algorithms means fewer eyes testing the very schemes we are all migrating to.
+        </p>
+<p>
+          The NSA says it is "not slowing down advances in technology." Senator Ron Wyden argued the opposite: that halting cryptographic research, or letting the NSA control encryption, would not make Americans safer.
+        </p>
+<p>
+          My view: short-term containment makes sense when a capability jumps this fast. Long-term, post-quantum standards need adversarial testing to earn the trust classical cryptography has. We need a path for vetted, coordinated disclosure that doesn't turn into a permanent monopoly on cryptanalysis.
+        </p>
+<h2>What it means for Web3 and blockchain security</h2>
+<p>
+          If you work in crypto, two details matter more than the headlines.
+        </p>
+<p>
+          <strong>First, the big chains don't run on P-256.</strong> Bitcoin, Ethereum and Cosmos SDK chains use secp256k1. Solana uses Ed25519. But no affected algorithm has been named, so none of these has been officially cleared either. Don't read silence as safety.
+        </p>
+<p>
+          <strong>Second, P-256 is already deep inside Web3.</strong> Most passkeys sign with ES256, which is ECDSA over P-256. Passkey-based smart wallets verify those signatures onchain through precompiles like RIP-7212 on rollups and EIP-7951 on Ethereum mainnet. Apple's Secure Enclave only supports P-256 keys. And every RPC endpoint, exchange and wallet backend sits behind a TLS certificate chain.
+        </p>
+<p>
+          The real risk is rigidity. A contract that hardcodes one signature scheme can never migrate. Modular smart accounts (ERC-4337 and ERC-7579) that let users rotate validation logic are suddenly a security feature, not just a UX upgrade.
+        </p>
+<figure><img src="/articles/p256-ai-cryptography-post-quantum/figure-3.webp" alt="Where P-256 is used: TLS certificate chains, passkeys and WebAuthn, passkey smart wallets, Apple Secure Enclave, ES256 JWTs and cloud KMS keys. Bitcoin, Ethereum and Cosmos use secp256k1 and Solana uses Ed25519, none officially cleared." width="711" height="400" loading="lazy" decoding="async"></figure>
+<h2>Post-quantum migration checklist for builders</h2>
+<ol>
+
+    <li><strong>Inventory every P-256 dependency.</strong> TLS certificates and CA chains, passkeys and WebAuthn, HSM and cloud KMS keys, ES256-signed JWTs, and mobile Secure Enclave keys.</li>
+    <li><strong>Check your certificate chains now.</strong> The Chrome and Edge deadline is March 2027. Windows drops P-256 roots in February 2027.</li>
+    <li><strong>Turn on hybrid post-quantum key exchange.</strong> Hybrid modes like X25519MLKEM768 are already in major browsers. Cloudflare says post-quantum encryption already covers 73% of browser connections to its network.</li>
+    <li><strong>Build crypto-agility into your stack.</strong> Abstract signature schemes behind interfaces. Make smart account validation upgradeable. Never hardcode a curve you can't replace.</li>
+    <li><strong>Have a rotation plan ready.</strong> The affected algorithm will be named eventually. When it is, the teams with a plan will rotate keys in days, not quarters.</li>
+
+      </ol>
+<h2>The deadline just moved</h2>
+<p>
+          Quantum computers were supposed to be the reason we migrate. AI just moved that deadline up.
+        </p>
+<p>
+          Are you already migrating to post-quantum cryptography? What is the hardest dependency in your stack? Tell me in the comments.
+        </p>
+<p>
+          <em>If you build in Web3 or security, follow me for more breakdowns like this.</em>
+        </p>
+<p>
+          #Cryptography #PostQuantum #AISecurity #Cybersecurity #Web3
+        </p>

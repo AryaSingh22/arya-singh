@@ -1,7 +1,7 @@
 import { Pause, Play } from "lucide-react";
 import { profile } from "@/content/site";
 
-const links = [["fixes", "Fixes"], ["work", "Work"], ["projects", "Projects"], ["contact", "Contact"]];
+const links = [["fixes", "Fixes"], ["work", "Work"], ["projects", "Projects"], ["articles", "Articles"], ["contact", "Contact"]];
 
 export function Header({ playing, onPlay }: { playing: boolean; onPlay: (on: boolean) => void }) {
   const Icon = playing ? Pause : Play;
@@ -9,7 +9,7 @@ export function Header({ playing, onPlay }: { playing: boolean; onPlay: (on: boo
     <header className="relative z-[3] bg-night">
       <div className="wrap flex flex-wrap items-center gap-x-6 py-2.5">
         <a href="#top" className="mr-auto flex min-h-11 items-center font-display text-lg no-underline">{profile.name}</a>
-        <nav aria-label="Main" className="order-last flex w-full justify-between gap-x-6 sm:order-none sm:w-auto">
+        <nav aria-label="Main" className="order-last flex w-full flex-wrap justify-between gap-x-3 sm:order-none sm:w-auto sm:gap-x-6">
           {links.map(([id, label]) => (
             <a key={id} href={`#${id}`} className="flex min-h-11 items-center font-medium underline-offset-4 hover:underline">{label}</a>
           ))}
