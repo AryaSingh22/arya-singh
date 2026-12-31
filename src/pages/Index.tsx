@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArticlesPanel } from "@/components/x/ArticlesPanel";
+import { Articles } from "@/components/x/Articles";
 import { CaseStudy } from "@/components/x/CaseStudy";
 import { Contact } from "@/components/x/Contact";
 import { Dragon } from "@/components/x/Dragon";
 import { Header } from "@/components/x/Header";
 import { Hero } from "@/components/x/Hero";
-import { Approach, JobPanel, ProjectPanel, PullRequests, Row, SectionTitle, Tools } from "@/components/x/modules";
+import { Approach, Expertise, JobPanel, ProjectPanel, Row, SectionTitle, Tools } from "@/components/x/modules";
+import { OpenSource } from "@/components/x/OpenSource";
 import { SmoothScroll } from "@/components/x/SmoothScroll";
 import { StageContext, useStage } from "@/components/x/useStage";
 import { firstTrial } from "@/content/cases";
@@ -36,7 +37,7 @@ const Index = () => {
   return (
     <StageContext.Provider value={{ stage, playing }}>
       <div className="relative overflow-x-clip">
-        <a href="#fixes" className="sr-only z-10 bg-gold px-4 py-3 font-bold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Skip to content</a>
+        <a href="#name" className="sr-only z-10 bg-gold px-4 py-3 font-bold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Skip to content</a>
         <SmoothScroll />
         <Header playing={playing} onPlay={play} />
 
@@ -47,11 +48,9 @@ const Index = () => {
               calmStill={{ src: "/dragon/hero-calm.webp", small: "/dragon/hero-calm-1200.webp" }} />
             <div className="wrap stack">
               <Hero />
+              <Expertise />
               <CaseStudy trial={trial} onTry={(id, fixed) => setTrial(({ run }) => ({ id, fixed, run: run + 1 }))} />
-              <Row>
-                <PullRequests span={7} min={520} count={6} />
-                <ArticlesPanel />
-              </Row>
+              <OpenSource />
 
               <SectionTitle id="work">Work</SectionTitle>
               <Row>
@@ -72,11 +71,14 @@ const Index = () => {
             <Row>
               {others.map((project, i) => <ProjectPanel key={project.name} project={project} tone={i % 2 ? "paper" : "tint"} />)}
             </Row>
+
+            <Articles />
+
+            <div className="h-[58px]" />
             <Row>
               <Approach span={6} min={460} text={approach} />
               <Tools span={6} min={460} />
             </Row>
-
           </div>
         </main>
         <Contact />

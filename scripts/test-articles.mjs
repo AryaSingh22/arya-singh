@@ -46,6 +46,12 @@ try {
     assert.ok(!html.includes('content="noindex,follow"'));
     assert.ok(listing.includes(`href="/articles/${a.slug}/"`));
     assert.ok(listing.includes(escape(a.summary)));
+    assert.ok(listing.includes(`src="/articles/${a.slug}/${a.cover}"`)); // thumbnail
+    assert.ok(html.includes('href="mailto:singharya2209@gmail.com?subject='));
+    const next = html.split('id="next-title"')[1];
+    const linked = articles.filter((b) => next.includes(`href="/articles/${b.slug}/"`)).map((b) => b.slug);
+    assert.equal(linked.length, 2);
+    assert.ok(!linked.includes(a.slug));
     assert.ok(sitemap.includes(`<loc>${url}</loc>`));
     if (a.archived) {
       const original = read(`src/content/article-bodies/${a.slug}.html`);
@@ -71,6 +77,7 @@ try {
       for (const [label, url] of a.sources) assert.ok(html.includes(`href="${escape(url)}">${escape(label)}</a>`));
     }
   }
+  for (const [, file] of read("public/articles/articles.css").matchAll(/url\("(\/fonts\/[^"]+)"\)/g)) assert.ok(readFileSync(join(root, "public", file)).length > 0);
   const robots=read("public/robots.txt");
   assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
   for(const bot of ["Googlebot","Bingbot","OAI-SearchBot"])assert.ok(robots.includes(`User-agent: ${bot}\nAllow: /`));
