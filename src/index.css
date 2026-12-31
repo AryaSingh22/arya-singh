@@ -99,6 +99,8 @@
   }
   .text-link:hover { text-decoration-thickness: 3px; }
   .call { @apply inline-flex items-center bg-gold font-bold text-ink transition-colors hover:bg-paper; }
+  /* The second choice beside a .call, on the night sky. */
+  .call-quiet { @apply inline-flex items-center border-2 border-paper bg-night font-bold text-paper transition-colors hover:bg-paper hover:text-ink; }
   .press {
     @apply min-h-[52px] border-2 border-ink px-6 font-bold transition-colors;
   }
@@ -106,13 +108,25 @@
 
   .requests { @apply w-full border-separate border-spacing-0 text-left text-base leading-[1.45]; }
   .requests thead th { @apply pb-2 pr-4 text-sm font-medium text-mute; }
-  .requests thead th:first-child { width: 29%; }
+  .requests thead th:first-child { width: 38%; }
   .requests tbody :is(th, td) { @apply border-t-2 border-ink py-3.5 pr-4 align-top font-normal; }
   .requests tbody td:last-child { padding-right: 0; }
   .requests a { @apply font-mono text-sm font-medium underline underline-offset-[3px]; overflow-wrap: anywhere; }
   .requests a:hover { text-decoration-thickness: 2px; }
   .status { @apply inline-block px-2.5 py-[3px] text-sm font-bold; text-transform: capitalize; box-shadow: inset 0 0 0 2px hsl(var(--ink)); }
   .status[data-status="merged"] { @apply bg-gold; box-shadow: none; }
+
+  /* The newest article across the top, the rest in a line under it. */
+  .articles { @apply grid gap-3.5; }
+  .article-card { @apply relative flex min-w-0 flex-col gap-4 bg-tint p-5 text-ink; }
+  .article-card.lead { @apply bg-paper p-7; }
+  .article-card img { @apply h-auto w-full object-contain; }
+  .article-card:not(.lead) img { @apply aspect-video; }
+  .article-card h3 a { @apply underline-offset-4; }
+  .article-card h3 a::after { content: ""; position: absolute; inset: 0; }
+  .article-card:hover h3 a { @apply underline; text-decoration-thickness: 2px; }
+  .article-card:focus-within { outline: 3px solid hsl(var(--gold)); outline-offset: 3px; }
+  .article-card h3 a:focus-visible { outline: none; box-shadow: none; }
 
   .verdict {
     @apply relative flex min-w-0 flex-col justify-center gap-3;
@@ -184,8 +198,15 @@
 .dragon-contact { inset: 0; }
 .dragon-contact > * { object-position: 60% 30%; }
 
+@media (min-width: 601px) {
+  .articles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .article-card.lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 28px; }
+}
+@media (min-width: 1101px) {
+  .articles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1000px) {
-  .hero { min-height: 0; padding-top: min(88vw, 640px); }
+  .hero { min-height: 0; padding-top: min(70vw, 560px); }
   .dragon-hero { aspect-ratio: auto; min-height: 0; height: min(92vw, 680px); }
   .dragon-hero > * { object-position: 82% 0; }
   .contact { min-height: 0; padding-block: min(76vw, 560px) 64px; }
@@ -204,15 +225,18 @@
   .job:not(:last-child) { padding-bottom: 28px; }
 }
 @media (max-width: 600px) {
-  .hero { padding-top: 90vw; }
+  .hero { gap: 16px; padding-top: 72vw; padding-bottom: 44px; }
   .dragon-hero { height: 112vw; }
   .dragon-hero > * { object-position: 100% 0; }
-  /* One request under another, status beside the name. */
+  /* One request under another, its name over what it does. */
   .requests thead { @apply sr-only; }
   .requests :is(tbody, tr, th, td) { display: block; }
-  .requests tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding-block: 14px; border-top: 2px solid hsl(var(--ink)); }
+  .requests tr { padding-block: 12px; border-top: 2px solid hsl(var(--ink)); }
   .requests tbody :is(th, td) { border: 0; padding: 0; }
-  .requests td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .requests a { display: inline-block; padding-block: 4px; }
+  /* Small covers beside the titles, so the list stays short. */
+  .article-card.lead { padding: 20px; }
+  .article-card:not(.lead) { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; padding: 16px; }
 }
 
 .jolt { animation: jolt 0.32s steps(5) both; }

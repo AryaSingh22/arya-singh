@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { education, tools, upstream, type Job, type Project } from "@/content/site";
+import { education, expertise, tools, type Job, type Project } from "@/content/site";
 import { ProjectDetails } from "./ProjectDetails";
 import { DemoVideo } from "./ProjectMedia";
 
@@ -30,35 +30,30 @@ export const Title = ({ children }: { children: ReactNode }) => (
   <h2 className="text-balance font-display text-[30px] leading-[1.15]">{children}</h2>
 );
 
-/** The large heading over a group of rows. */
-export const SectionTitle = ({ id, children, className = "mt-[72px]" }: { id: string; children: ReactNode; className?: string }) => (
-  <h2 id={id} className={`mb-1.5 font-display text-[44px] leading-[1.1] text-paper ${className}`}>{children}</h2>
+/** The large heading over a group of rows, with an optional line under it. */
+export const SectionTitle = ({ id, children, intro, className = "mt-[72px]" }: { id: string; children: ReactNode; intro?: string; className?: string }) => (
+  <div className={`mb-1.5 flex flex-col gap-2 text-paper ${className}`}>
+    <h2 id={id} className="font-display text-[clamp(36px,3.1vw,44px)] leading-[1.1]">{children}</h2>
+    {intro && <p className="max-w-[44em] text-pretty text-lg">{intro}</p>}
+  </div>
 );
 
 export const TextLink = ({ href, children, label }: { href: string; children: ReactNode; label?: string }) => (
   <a href={href} aria-label={label} target="_blank" rel="noreferrer" className="text-link">{children}</a>
 );
 
-export function PullRequests({ count, ...size }: Size & { count: number }) {
+/** What Arya does, in one panel split by rules, straight under the hero. */
+export function Expertise() {
   return (
-    <Panel {...size}>
-      <Title>Merged upstream</Title>
-      <table className="requests">
-        <thead><tr><th scope="col">Pull request</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead>
-        <tbody>
-          {upstream.slice(0, count).map(({ repo, pr, what, status }) => (
-            <tr key={repo + pr}>
-              <th scope="row">
-                <a href={`https://github.com/${repo}/pull/${pr}`} target="_blank" rel="noreferrer">{repo} #{pr}</a>
-              </th>
-              <td>{what}</td>
-              <td><span className="status" data-status={status}>{status}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <TextLink href="https://github.com/search?q=author%3AAryaSingh22+type%3Apr&type=pullrequests">All pull requests on GitHub</TextLink>
-    </Panel>
+    <section aria-label="What I do" className="grid bg-paper text-ink md:grid-cols-3">
+      {expertise.map(({ name, text, proof }) => (
+        <div key={name} className="flex flex-col gap-2.5 border-ink px-7 py-6 [&+&]:border-t-2 md:[&+&]:border-l-2 md:[&+&]:border-t-0">
+          <h2 className="font-display text-[22px] leading-[1.2]">{name}</h2>
+          <p className="max-w-[46ch] text-pretty">{text}</p>
+          <a href={proof.href} className="text-link mt-auto">{proof.label}</a>
+        </div>
+      ))}
+    </section>
   );
 }
 

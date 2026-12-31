@@ -27,3 +27,4 @@ dist-ssr
 /public/articles/index.html
 /public/articles/*/index.html
 /public/sitemap.xml
+/public/fonts
