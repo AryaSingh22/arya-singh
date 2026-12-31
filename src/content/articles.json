@@ -75,7 +75,101 @@
     "slug": "ai-mathematics-lean-alpoge",
     "author": "Arya Singh",
     "researchAsOf": "2026-12-30",
-    "publishedDate": null,
-    "coverAlt": "The proof is in the code, but what about understanding? A checkmark beside lines of code."
+    "publishedDate": "2026-12-31",
+    "coverAlt": "The proof is in the code, but what about understanding? A checkmark beside lines of code.",
+    "summary": "Machine-checked proofs and the debate over scientific openness.",
+    "category": "AI and mathematics",
+    "cover": "cover.png",
+    "coverWidth": 1400,
+    "coverHeight": 650
+  },
+  {
+    "slug": "agentic-ai-security-oversight",
+    "title": "Who Watches the AI Watching the AI? The Agentic AI Security Problem",
+    "author": "Arya Singh",
+    "originalDate": "2026-12-26",
+    "originalUrl": "https://www.linkedin.com/pulse/who-watches-ai-watching-agentic-security-problem-arya-singh-p5smc/",
+    "publishedDate": "2026-12-31",
+    "summary": "Why independent controls and human oversight matter for AI agents.",
+    "seo_title": "Agentic AI Security: Who Watches the AI?",
+    "seo_description": "AI agent oversight, independent monitoring and practical security controls for autonomous systems.",
+    "category": "AI security",
+    "cover": "cover.webp",
+    "coverWidth": 1280,
+    "coverHeight": 719,
+    "coverAlt": "Who Watches the AI Watching the AI? The Agentic AI Security Problem",
+    "archived": true,
+    "archiveImages": [
+      "figure-1.webp",
+      "figure-2.webp",
+      "figure-3.webp",
+      "figure-4.webp"
+    ]
+  },
+  {
+    "slug": "p256-ai-cryptography-post-quantum",
+    "title": "AI Just Found Cracks in the Math That Secures the Internet. Is P-256 the First to Fall?",
+    "author": "Arya Singh",
+    "originalDate": "2026-12-10",
+    "originalUrl": "https://www.linkedin.com/pulse/ai-just-found-cracks-math-secures-internet-p-256-first-arya-singh-bdopc/",
+    "publishedDate": "2026-12-31",
+    "summary": "P-256 uncertainty and a practical post-quantum migration checklist.",
+    "seo_title": "P-256, AI Cryptography and Post-Quantum Migration",
+    "seo_description": "An engineering guide to AI-assisted cryptography disclosures, P-256 uncertainty, and preparing Web3 and internet systems for post-quantum migration.",
+    "category": "Cryptography",
+    "cover": "cover.webp",
+    "coverWidth": 1280,
+    "coverHeight": 720,
+    "coverAlt": "AI Just Found Cracks in the Math That Secures the Internet. Is P-256 the First to Fall?",
+    "archived": true,
+    "archiveImages": [
+      "figure-1.webp",
+      "figure-2.webp",
+      "figure-3.webp"
+    ]
+  },
+  {
+    "slug": "mi6-recursive-self-improving-ai",
+    "title": "MI6 Says Self-Improving AI Is \"Imminent.\" Here's What That Means.",
+    "author": "Arya Singh",
+    "originalDate": "2026-12-07",
+    "originalUrl": "https://www.linkedin.com/pulse/mi6-says-self-improving-ai-imminent-heres-what-means-arya-singh-esjnc/",
+    "publishedDate": "2026-12-31",
+    "summary": "What recursive self-improvement means and why human checkpoints matter.",
+    "seo_title": "MI6 on Recursive Self-Improving AI (RSI)",
+    "seo_description": "What MI6’s December 2026 warning about recursive self-improvement means for AI safety, independent testing and human control.",
+    "category": "AI safety",
+    "cover": "cover.webp",
+    "coverWidth": 1280,
+    "coverHeight": 720,
+    "coverAlt": "MI6 Says Self-Improving AI Is \"Imminent.\" Here's What That Means.",
+    "archived": true,
+    "archiveImages": [
+      "figure-1.webp",
+      "figure-2.webp"
+    ]
+  },
+  {
+    "slug": "rsa-2048-ai-cryptanalysis-lattices",
+    "title": "RSA-2048, AI Cryptanalysis and the Lattice Question: What Changed in 2026.",
+    "author": "Arya Singh",
+    "originalDate": "2026-12-03",
+    "originalUrl": "https://www.linkedin.com/pulse/rsa-2048-ai-cryptanalysis-lattice-question-what-changed-arya-singh-8gbcc/",
+    "publishedDate": "2026-12-31",
+    "summary": "Quantum computing, AI cryptanalysis and lattice standards in 2026.",
+    "seo_title": "RSA-2048, AI Cryptanalysis and Lattice Cryptography",
+    "seo_description": "A December 2026 snapshot of quantum factoring estimates, AI cryptanalysis, lattice-based standards and practical post-quantum migration.",
+    "category": "Cryptography",
+    "cover": "cover.webp",
+    "coverWidth": 1280,
+    "coverHeight": 720,
+    "coverAlt": "RSA-2048, AI Cryptanalysis and the Lattice Question: What Changed in 2026.",
+    "archived": true,
+    "archiveImages": [
+      "figure-1.webp",
+      "figure-2.webp",
+      "figure-3.webp",
+      "figure-4.webp"
+    ]
   }
 ]

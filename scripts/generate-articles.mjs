@@ -14,10 +14,13 @@ const preview = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV =
 const dateLabel = (date) => new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
 }).format(new Date(date + "T00:00:00Z"));
-const byline = (a) => `<p class="meta">By <a href="/">${escape(a.author)}</a>${a.publishedDate
-  ? ` · Published <time datetime="${escape(a.publishedDate)}">${dateLabel(a.publishedDate)}</time>`
-  : ""} · Research as of <time datetime="${escape(a.researchAsOf)}">${dateLabel(a.researchAsOf)}</time></p>`;
-const shell = ({title, description, canonical, image, imageAlt, type="website", schema, body, article = false}) =>
+const byline = (a) => `<p class="meta">By <a href="/">${escape(a.author)}</a>${a.originalDate
+  ? ` · Originally published on <a href="${escape(a.originalUrl)}">LinkedIn</a>, <time datetime="${escape(a.originalDate)}">${dateLabel(a.originalDate)}</time>`
+  : ""}${a.publishedDate
+  ? ` · Published on this site <time datetime="${escape(a.publishedDate)}">${dateLabel(a.publishedDate)}</time>`
+  : ""}${a.researchAsOf
+  ? ` · Research as of <time datetime="${escape(a.researchAsOf)}">${dateLabel(a.researchAsOf)}</time>` : ""}</p>`;
+const shell = ({title, description, canonical, image, imageAlt, imageWidth, imageHeight, type="website", schema, body, article = false}) =>
 `<!doctype html>
 <html lang="en">
 <head>
@@ -37,7 +40,7 @@ const shell = ({title, description, canonical, image, imageAlt, type="website", 
   <meta property="og:url" content="${escape(canonical)}">
   <meta property="og:image" content="${escape(image)}">
   <meta property="og:image:alt" content="${escape(imageAlt)}">
-  ${article ? '<meta property="og:image:width" content="1400"><meta property="og:image:height" content="650">' : ""}
+  ${imageWidth && imageHeight ? `<meta property="og:image:width" content="${imageWidth}"><meta property="og:image:height" content="${imageHeight}">` : ""}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escape(title)}">
   <meta name="twitter:description" content="${escape(description)}">
@@ -57,31 +60,35 @@ const shell = ({title, description, canonical, image, imageAlt, type="website", 
 `;
 const slugPath = (a) => indexUrl + a.slug + "/";
 const imgPath = (a, filename) => slugPath(a) + filename;
+const coverTag = (a, attrs = "") => a.cover ? `<img src="${imgPath(a, a.cover)}" width="${a.coverWidth}" height="${a.coverHeight}" alt="${escape(a.coverAlt)}" decoding="async" ${attrs}>` : "";
 const feature = (a) => `<article class="article-card">
-  <img src="${imgPath(a,"cover.png")}" width="1400" height="650" alt="${escape(a.coverAlt)}" decoding="async"><h2 class="card-title"><a href="${slugPath(a)}">${escape(a.title)}</a></h2>
+  ${coverTag(a, 'loading="lazy"')}<h2 class="card-title"><a href="${slugPath(a)}">${escape(a.title)}</a></h2>
   ${byline(a)}
-  <p>${escape(a.intro)}</p>
-  <a class="read-link" href="${slugPath(a)}">Read article <span aria-hidden="true">→</span></a>
+  <p>${escape(a.summary)}</p>
+  <a class="read-link" href="${slugPath(a)}" aria-label="Read article: ${escape(a.title)}">Read article <span aria-hidden="true">→</span></a>
 </article>`;
 for (const a of articles) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)) throw Error("Invalid article slug");
-  for (const filename of ["cover.png", ...a.sections.map((s) => s.image)]) {
-    if (!/^[a-z0-9-]+\.png$/.test(filename)) throw Error("Invalid image filename");
+  const filenames = [a.cover, ...(a.archived ? a.archiveImages : a.sections.map(s=>s.image))].filter(Boolean);
+  for (const filename of filenames) {
+    if (!/^[a-z0-9-]+\.(?:png|webp)$/.test(filename)) throw Error("Invalid image filename");
     readFileSync(join(root, "public", "articles", a.slug, filename));
   }
   const canonical = site + slugPath(a);
-  const image = site + imgPath(a, "cover.png");
+  const image = a.cover ? site + imgPath(a, a.cover) : site + "/og-image.png";
+  const imageAlt = a.cover ? a.coverAlt : "Arya Singh portfolio";
   const schema = {"@context": "https://schema.org", "@type": "BlogPosting",
     headline: a.title, description: a.seo_description, inLanguage: "en",
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical }, url: canonical,
     author: {"@type": "Person", name: a.author, url: site + "/"},
-    image: [image, ...a.sections.map((s) => site + imgPath(a, s.image))],
+    image: filenames.length ? filenames.map(f => site + imgPath(a, f)) : [image],
     ...(a.publishedDate ? {datePublished: a.publishedDate} : {}),
+    ...(a.originalDate ? {isBasedOn: a.originalUrl} : {}),
   };
-  const body = `<article class="article-detail">
-    <a class="back" href="/articles/">← All articles</a>
-    <header><p class="eyebrow">Writing · AI and mathematics</p><h1>${escape(a.title)}</h1>${byline(a)}</header>
-    <figure class="cover"><img src="${imgPath(a,"cover.png")}" alt="${escape(a.coverAlt)}" width="1400" height="650" fetchpriority="high" decoding="async"></figure>
+  const imported = a.archived ? readFileSync(join(root,"src/content/article-bodies",a.slug+".html"),"utf8") : "";
+  // Archived files are sanitized, reviewed static HTML, not dynamically fetched content.
+  if (imported && /<(?:script|iframe|object|embed|style|svg|form)\b|\son\w+=|javascript:/i.test(imported)) throw Error("Unsafe imported article");
+  const paragraphs = a.archived ? `<div class="archived-copy">${imported}</div>` : `
     <p class="intro">${escape(a.intro)}</p>
     ${a.sections.map((s,i) => `<section aria-labelledby="section-${i+1}"><h2 id="section-${i+1}">${escape(s.heading)}</h2>
       ${s.paragraphs.map((p) => `<p>${escape(p)}</p>`).join("\n      ")}
@@ -90,18 +97,24 @@ for (const a of articles) {
     <section class="sources" aria-labelledby="sources-title"><h2 id="sources-title">Sources</h2><ol>${a.sources.map(([label,url]) => {
       if (new URL(url).protocol !== "https:") throw Error("Expected HTTPS source");
       return `<li><a href="${escape(url)}">${escape(label)}</a></li>`;
-    }).join("")}</ol></section>
+    }).join("")}</ol></section>`;
+  const body = `<article class="article-detail">
+    <a class="back" href="/articles/">← All articles</a>
+    <header><p class="eyebrow">Writing · ${escape(a.category || "Engineering")}</p><h1>${escape(a.title)}</h1>${byline(a)}</header>
+    ${a.archived ? '<p class="archive-note">Archived article: the original text is reproduced as published. News, figures and deadlines reflect its original publication date.</p>' : ""}
+    ${a.cover ? `<figure class="cover">${coverTag(a,'fetchpriority="high"')}</figure>` : ""}
+    ${paragraphs}
   </article>`;
   const dir = join(root,"public","articles",a.slug);
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,"index.html"),shell({
-    title: a.seo_title + " | Arya Singh", description: a.seo_description, canonical, image, imageAlt: a.coverAlt,
+    title: a.seo_title + " | Arya Singh", description: a.seo_description, canonical, image, imageAlt, imageWidth: a.coverWidth, imageHeight: a.coverHeight,
     type: "article", schema, body, article: true,
   }));
 }
 writeFileSync(join(root,"public","articles","index.html"),shell({
-  title: "Articles | Arya Singh", description: "Articles by Arya Singh on AI, mathematics, software engineering and open science.",
+  title: "Articles | Arya Singh", description: "Articles by Arya Singh on AI security, mathematics, cryptography, and software engineering.",
   canonical: site + indexUrl, image: site + "/og-image.png", imageAlt: "Arya Singh portfolio",
-  body: `<section class="article-list"><h1>Articles</h1><p>Longer reads on software engineering, AI and open research.</p>${articles.map(feature).join("\n")}</section>`,
+  body: `<section class="article-list"><h1>Articles</h1><p>Longer reads on software engineering, AI, cryptography and open research.</p>${articles.map(feature).join("\n")}</section>`,
 }));
 writeFileSync(join(root,"public","sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/",indexUrl,...articles.map(slugPath)].map(p=>`  <url><loc>${site+p}</loc></url>`).join("\n")}\n</urlset>\n`);

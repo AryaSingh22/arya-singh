@@ -53,3 +53,9 @@ img { display: block; width: 100%; height: auto; background: var(--tint); }
 .sources li { margin: .5rem 0; overflow-wrap: anywhere; }
 footer { border-top: 1px solid #32413d; margin-top: 1rem; }
 @media (max-width: 440px) { nav { gap: 0 .8rem; } .article-card, .article-detail { padding: 16px; } }
+
+.archived-copy h2 { margin-top: 2.2rem; }
+.archived-copy ul, .archived-copy ol { padding-left: 1.45rem; margin: 0 0 1.2rem; }
+.archived-copy li { padding-block: .25rem; }
+.archive-note, .figure-note { padding: .8rem 1rem; border-left: 3px solid var(--mute); background: var(--tint); font-size: .9rem; color: var(--mute); }
+figcaption { margin-top: .6rem; color: var(--mute); font-size: .9rem; text-align: center; }
