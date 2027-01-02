@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { analyticsBootstrap } from "./analytics.mjs";
+import { runInNewContext } from "node:vm";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -16,6 +18,28 @@ const escape = (text) => text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&l
 try {
   generate("production");
   const listing = read("public/articles/index.html");
+  const assertTracking = (html) => assert.equal((html.match(/<script defer src="\/analytics\.js"><\/script>/g) || []).length, 1);
+  assertTracking(listing);
+  assertTracking(read("index.html"));
+  const testBootstrap = (env, host = "arya-singh-phi.vercel.app") => {
+    const scripts = [];
+    const window = {};
+    const document = {
+      querySelector: () => scripts[0],
+      createElement: () => ({ dataset: {} }),
+      head: { appendChild: (script) => scripts.push(script) },
+    };
+    const context = { location: { protocol: "https:", hostname: host }, document, window };
+    const code = analyticsBootstrap(env);
+    runInNewContext(code, context);
+    runInNewContext(code, context);
+    return scripts.map(s => s.src);
+  };
+  assert.deepEqual(testBootstrap({ VERCEL_ENV: "production" }), ["/_vercel/insights/script.js"]);
+  assert.deepEqual(testBootstrap({ VERCEL_ENV: "production", VERCEL_OBSERVABILITY_CLIENT_CONFIG: '{"analytics":{"scriptSrc":"/a1b2c3/script.js"}}' }), ["/a1b2c3/script.js"]);
+  assert.deepEqual(testBootstrap({ VERCEL_ENV: "production", VERCEL_OBSERVABILITY_CLIENT_CONFIG: '{"analytics":{"scriptSrc":"//example.org/script.js"}}' }), ["/_vercel/insights/script.js"]);
+  assert.deepEqual(testBootstrap({ VERCEL_ENV: "preview" }), []);
+  assert.deepEqual(testBootstrap({ VERCEL_ENV: "production" }, "localhost"), []);
   const sitemap = read("public/sitemap.xml");
   const homepage = read("index.html");
   const graph = JSON.parse(homepage.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])["@graph"];
@@ -34,7 +58,8 @@ try {
     const url = `${site}/articles/${a.slug}/`;
     assert.ok(html.includes(`<h1>${escape(a.title)}</h1>`));
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
-    assert.equal((html.match(/<script\b/g) || []).length, 1); // JSON-LD only
+    assertTracking(html);
+    assert.equal((html.match(/<script\b/g) || []).length, 2); // JSON-LD and our analytics bootstrap only
     const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
     assert.equal(json["@type"], "BlogPosting");
     assert.equal(json.headline, a.title);
@@ -82,6 +107,7 @@ try {
   assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`));
   for(const bot of ["Googlebot","Bingbot","OAI-SearchBot"])assert.ok(robots.includes(`User-agent: ${bot}\nAllow: /`));
   generate("preview");
+  assert.equal(read("public/analytics.js"), "// Analytics disabled outside production.\n");
   assert.ok(read("public/articles/index.html").includes('content="noindex,follow"'));
   for (const a of articles) assert.ok(read(articlePath(a)).includes('content="noindex,follow"'));
   console.log("All five article checks passed: original content, image placement, links, metadata, dates, sitemap, robots, and preview noindex.");

@@ -1,6 +1,7 @@
 import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { analyticsBootstrap } from "./analytics.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const articles = JSON.parse(readFileSync(join(root, "src/content/articles.json"), "utf8"));
@@ -14,6 +15,7 @@ const escape = (str) => String(str).replace(/[&<>"']/g, (ch) => ({
 })[ch]);
 const safeJson = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 const preview = process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "development";
+writeFileSync(join(root, "public/analytics.js"), analyticsBootstrap(process.env));
 const dateLabel = (date) => new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
 }).format(new Date(date + "T00:00:00Z"));
@@ -78,6 +80,7 @@ const shell = ({title, description, canonical, image, imageAlt, imageWidth, imag
     </section>
     <div class="foot"><a href="/">Portfolio</a><a href="https://github.com/AryaSingh22">GitHub</a><a href="https://www.linkedin.com/in/arya-singh-322757257/">LinkedIn</a><a href="https://x.com/ARYA_SINGH_BAIS">X</a></div>
   </footer>
+  <script defer src="/analytics.js"></script>
 </body>
 </html>
 `;
