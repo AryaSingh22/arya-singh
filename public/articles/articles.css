@@ -111,3 +111,7 @@ figcaption { margin-top: .6rem; color: var(--mute); font-size: 15px; }
   .article-detail p, .article-detail li { font-size: 17px; }
   .actions, .actions .call { width: 100%; justify-content: center; }
 }
+
+/* Source excerpts in engineering case studies. */
+.code-example pre { margin: 0; padding: clamp(12px, 2.5vw, 22px); border: 2px solid var(--ink); background: var(--night); color: var(--paper); font: 14px/1.65 var(--mono); overflow-x: auto; }
+.code-example code { font: inherit; }

@@ -28,15 +28,15 @@ function ArticleCard({ article, lead }: { article: Article; lead?: boolean }) {
   );
 }
 
-/** The newest article large, the next four under it. */
+/** The newest article large, the rest below it. */
 export function Articles() {
   const [lead, ...others] = articles;
   return (
     <>
-      <SectionTitle id="articles" intro="I write about AI security, cryptography and mathematics, and what they change for engineers.">Articles</SectionTitle>
+      <SectionTitle id="articles" intro="I write about protocol engineering, AI security, cryptography and mathematics.">Articles</SectionTitle>
       <div className="articles">
         <ArticleCard article={lead} lead />
-        {others.slice(0, 4).map((article) => <ArticleCard key={article.slug} article={article} />)}
+        {others.map((article) => <ArticleCard key={article.slug} article={article} />)}
       </div>
       <a href="/articles/" className="text-link text-paper">All articles</a>
     </>

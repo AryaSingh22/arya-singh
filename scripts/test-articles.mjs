@@ -52,7 +52,11 @@ try {
   assert.equal(collection["@type"], "CollectionPage");
   assert.equal(collection.mainEntity.itemListElement.length,articles.length);
   assert.equal(new Set(articles.map(a=>a.slug)).size, articles.length);
-  assert.equal(articles.length, 5);
+  const originalSlugs = ["ai-mathematics-lean-alpoge", "agentic-ai-security-oversight", "p256-ai-cryptography-post-quantum", "mi6-recursive-self-improving-ai", "rsa-2048-ai-cryptanalysis-lattices"];
+  const caseSlugs = ["nearcore-state-sync-error-handling", "cosmos-evm-first-transaction-restart-panic"];
+  for (const slug of [...originalSlugs, ...caseSlugs]) assert.ok(articles.some(a => a.slug === slug));
+  assert.equal(articles.length, 7);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, articles.length + 2);
   for (const a of articles) {
     const html = read(articlePath(a));
     const url = `${site}/articles/${a.slug}/`;
@@ -77,6 +81,7 @@ try {
     const linked = articles.filter((b) => next.includes(`href="/articles/${b.slug}/"`)).map((b) => b.slug);
     assert.equal(linked.length, 2);
     assert.ok(!linked.includes(a.slug));
+    if (a.relatedSlugs) assert.deepEqual(new Set(linked), new Set(a.relatedSlugs));
     assert.ok(sitemap.includes(`<loc>${url}</loc>`));
     if (a.archived) {
       const original = read(`src/content/article-bodies/${a.slug}.html`);
@@ -96,8 +101,14 @@ try {
         const section = html.split(`<section aria-labelledby="section-${i+1}">`)[1].split("</section>")[0];
         assert.ok(section.includes(escape(s.heading)));
         for (const paragraph of s.paragraphs) assert.ok(section.includes(`<p>${escape(paragraph)}</p>`));
-        assert.ok(section.indexOf("<figure>") > section.lastIndexOf("</p>"));
-        assert.ok(section.includes(`alt="${escape(s.alt)}"`));
+        if (s.image) {
+          assert.ok(section.indexOf("<figure>") > section.lastIndexOf("</p>"));
+          assert.ok(section.includes(`alt="${escape(s.alt)}"`));
+        }
+        if (s.code) {
+          assert.ok(section.includes(`<pre><code>${escape(s.code)}</code></pre>`));
+          assert.ok(section.includes(escape(s.codeCaption)));
+        }
       }
       for (const [label, url] of a.sources) assert.ok(html.includes(`href="${escape(url)}">${escape(label)}</a>`));
     }
@@ -110,7 +121,7 @@ try {
   assert.equal(read("public/analytics.js"), "// Analytics disabled outside production.\n");
   assert.ok(read("public/articles/index.html").includes('content="noindex,follow"'));
   for (const a of articles) assert.ok(read(articlePath(a)).includes('content="noindex,follow"'));
-  console.log("All five article checks passed: original content, image placement, links, metadata, dates, sitemap, robots, and preview noindex.");
+  console.log("All seven article checks passed: original content, image placement, links, metadata, dates, sitemap, robots, and preview noindex.");
 } finally {
   generate(process.env.VERCEL_ENV || "production");
 }

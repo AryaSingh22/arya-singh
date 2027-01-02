@@ -1,5 +1,161 @@
 [
   {
+    "slug": "nearcore-state-sync-error-handling",
+    "title": "NEAR State Sync: Why Missing Block Headers Must Return Errors",
+    "author": "Arya Singh",
+    "publishedDate": "2027-01-03",
+    "researchAsOf": "2027-01-02",
+    "category": "Protocol engineering",
+    "seo_title": "NEAR State Sync Error Handling: Missing Block Headers",
+    "seo_description": "A merged Rust fix in nearcore #17139 distinguishes expected missing blocks from storage errors, stops at genesis and preserves state-sync correctness.",
+    "summary": "How a Rust Result and five regression tests made incomplete state-sync lookups explicit.",
+    "cover": "cover.webp",
+    "coverWidth": 1400,
+    "coverHeight": 650,
+    "coverAlt": "NEAR state sync code flow: inspect the block; expected missing block returns a short list, unexpected missing header returns an error.",
+    "intro": "A state-sync node has to know which extra blocks it needs before it can finish syncing. An empty list can mean that nothing more is needed. It can also hide a failed database lookup. In NEAR Core, pull request #17139 changed that ambiguity into an explicit return value so a caller can distinguish progress from failure.",
+    "sections": [
+      {
+        "heading": "What was wrong with the NEAR state-sync lookup?",
+        "paragraphs": [
+          "Chain::get_extra_sync_block_hashes previously returned Vec<CryptoHash>. It produced an empty or incomplete list when a block lookup failed, a required header could not be read, or the SPICE certification window returned an error. Callers had no error value to distinguish these failures from a valid list.",
+          "That is an important distinction in a distributed system. State sync may legitimately be waiting for the sync previous block body to download. A missing header while walking already-known headers is different: continuing with a partially computed list can mask a real lookup failure. Issue #17138 identified this error-handling problem."
+        ]
+      },
+      {
+        "heading": "The fix: return Result instead of silently swallowing errors",
+        "paragraphs": [
+          "The patch changes the function signature to Result<Vec<CryptoHash>, Error>. A missing sync previous block documented as an expected downloading gap remains Ok(vec![]). Other block-reading errors are returned. The excerpt below is from the actual merged state-sync utility patch."
+        ],
+        "code": "let sync_prev_block = match self.get_block(&sync_prev_hash) {\n    Ok(block) => block,\n    Err(Error::DBNotFoundErr(_)) => return Ok(vec![]),\n    Err(err) => return Err(err),\n};\n\n// No block comes before genesis.\nif sync_prev_block.header().is_genesis() {\n    return Ok(vec![]);\n}",
+        "codeCaption": "Source: chain/chain/src/state_sync/utils.rs, near/nearcore #17139."
+      },
+      {
+        "heading": "Where the error goes",
+        "paragraphs": [
+          "The missing-header lookup now uses the Rust ? operator, and the loop stops at genesis instead of looking up its nonexistent predecessor. In the SPICE branch, a certification-window error propagates, while MissingBody returns the known hashes plus the missing hash so the downloader can request it.",
+          "The final diff propagates errors through StateSync::request_sync_blocks and run, through Chain::receive_state_sync_block, and through reset_heads_post_state_sync rather than choosing a tail from an incomplete lookup. This matters because the fix is in the contract between the chain lookup and its callers, not just its logging level."
+        ]
+      },
+      {
+        "heading": "How the regression tests prove the contract",
+        "paragraphs": [
+          "The final diff adds four tests for the extra-hash helper: missing sync previous block returns an empty successful result; genesis returns an empty successful result; the valid walk produces the expected hashes; and deleting a required header produces DBNotFoundErr. A fifth test deletes a header and verifies receive_state_sync_block returns the lookup error to its caller.",
+          "The review was genuinely iterative. Reviewer kpop-near requested a genesis guard and test and asked to simplify redundant logging. Both darioush and kpop-near approved the change. PR #17139 merged on December 22, 2026."
+        ]
+      },
+      {
+        "heading": "Engineering takeaway",
+        "paragraphs": [
+          "In a retrying distributed system, classify expected unavailability separately from unexpected failures. Preserve that distinction in the function’s type and test the caller boundary, not only the helper. Otherwise a clean-looking empty collection might be misleading.",
+          "This case study describes the merged implementation and its regression coverage. It does not claim a measured throughput or mainnet reliability improvement."
+        ]
+      }
+    ],
+    "sources": [
+      [
+        "Original issue #17138",
+        "https://github.com/near/nearcore/issues/17138"
+      ],
+      [
+        "Merged PR #17139 and source diff",
+        "https://github.com/near/nearcore/pull/17139/files"
+      ],
+      [
+        "Maintainer review: genesis guard",
+        "https://github.com/near/nearcore/pull/17139#discussion_r5015054600"
+      ],
+      [
+        "Final approval by kpop-near",
+        "https://github.com/near/nearcore/pull/17139#pullrequestreview-6462103467"
+      ],
+      [
+        "Merged commit",
+        "https://github.com/near/nearcore/commit/8539d5c6a57f7b89fa7d46afedee5d9962c49727"
+      ]
+    ],
+    "relatedSlugs": [
+      "cosmos-evm-first-transaction-restart-panic",
+      "agentic-ai-security-oversight"
+    ]
+  },
+  {
+    "slug": "cosmos-evm-first-transaction-restart-panic",
+    "title": "Cosmos EVM: Fixing the First Transaction Panic After a Node Restart",
+    "author": "Arya Singh",
+    "publishedDate": "2027-01-03",
+    "researchAsOf": "2027-01-02",
+    "category": "Protocol engineering",
+    "seo_title": "Cosmos EVM First Transaction Panic After Node Restart",
+    "seo_description": "A merged Go fix in Cosmos EVM #1316 initializes the fee recipient in the ante handler, preserves custom modules and adds targeted regression tests.",
+    "summary": "A startup-order bug in Cosmos EVM fee deduction, and the two tests that pin down its fix.",
+    "cover": "cover.webp",
+    "coverWidth": 1400,
+    "coverHeight": 650,
+    "coverAlt": "Cosmos EVM fee deduction flow after restart: the ante handler initializes the fee collector before the first Ethereum transaction.",
+    "intro": "A restarted Cosmos EVM node could panic on its first Ethereum transaction even though the same path worked on a fresh chain. The issue came down to where a fee recipient was initialized, not the transaction itself. Pull request #1316 moved the default initialization into the ante handler construction, with a guard for custom fee recipients.",
+    "sections": [
+      {
+        "heading": "Why did the first EVM transaction panic after restart?",
+        "paragraphs": [
+          "Cosmos EVM routes transactions through an ante handler: transaction-level processing such as fee handling before the transaction reaches its normal handler. EVM fee deduction uses the Cosmos SDK's ante.DeductFees. The SDK's ante.FeeRecipientModule global, however, was only initialized when the Cosmos path constructed NewDeductFeeDecorator.",
+          "That decorator chain was built lazily per transaction. A fresh chain often did not exhibit the problem because InitChain had processed genesis transactions through the Cosmos path first. After a process restart, if an EVM transaction arrived before any Cosmos transaction initialized the global, fee deduction could attempt to use an empty module name and panic with “module account  does not exist”. The behavior was reported in issue #1288."
+        ]
+      },
+      {
+        "heading": "Fix the initialization order, not the transaction",
+        "paragraphs": [
+          "The patch places the default at the start of NewAnteHandler so the fee recipient exists before either transaction path needs it. It only sets the default if the value is empty, preserving a preconfigured custom fee module. This is the actual conditional added in the merged diff."
+        ],
+        "code": "if ante.FeeRecipientModule == \"\" {\n    ante.FeeRecipientModule = authtypes.FeeCollectorName\n}",
+        "codeCaption": "Source: ante/ante.go, cosmos/evm #1316."
+      },
+      {
+        "heading": "Two regression tests: default and custom recipient",
+        "paragraphs": [
+          "TestNewAnteHandlerSetsFeeRecipientModule explicitly clears the SDK global, constructs the handler and checks that it equals FeeCollectorName. TestNewAnteHandlerKeepsCustomFeeRecipientModule sets a custom module name, constructs the handler and checks that the value remains unchanged.",
+          "Each test restores the original SDK global using t.Cleanup. That detail matters: without cleanup, a global-state regression test could alter the behavior of tests that run later. These are focused initialization tests, not a full end-to-end node restart simulation."
+        ]
+      },
+      {
+        "heading": "What the review and merge establish",
+        "paragraphs": [
+          "Reviewer dianab-cl requested findings be addressed in October. The updated PR includes a changelog entry, the guarded initialization in ante/ante.go and both tests in ante/ante_test.go. Diana later approved the PR, which merged on November 13, 2026.",
+          "The scope was deliberately narrow. This fix does not redesign fee collection, change the configured fee recipient, or establish measured production uptime gains. It removes the specific dependency on which kind of transaction happens to arrive first."
+        ]
+      },
+      {
+        "heading": "Engineering takeaway",
+        "paragraphs": [
+          "Startup invariants should be established before request processing begins. If two independent paths share a piece of initialization state, letting either request path initialize it lazily can create order-dependent behavior after a restart.",
+          "Stateful systems need regression coverage for both empty initial state and caller-provided configuration. Test the desired default, then test that the fix respects the custom case."
+        ]
+      }
+    ],
+    "sources": [
+      [
+        "Original issue #1288",
+        "https://github.com/cosmos/evm/issues/1288"
+      ],
+      [
+        "Merged PR #1316 and source diff",
+        "https://github.com/cosmos/evm/pull/1316/files"
+      ],
+      [
+        "Maintainer approval by dianab-cl",
+        "https://github.com/cosmos/evm/pull/1316#pullrequestreview-5888762099"
+      ],
+      [
+        "Merged commit",
+        "https://github.com/cosmos/evm/commit/cf2613a73bc4f311a8f6c5f3d21e01d373911039"
+      ]
+    ],
+    "relatedSlugs": [
+      "nearcore-state-sync-error-handling",
+      "agentic-ai-security-oversight"
+    ]
+  },
+  {
     "title": "Mathematicians vs. Levent Alpöge: Is AI Solving Math Faster Than Humans Can Accept It?",
     "intro": "A proof of one of mathematics’ most famous problems arrived as 17.4 million lines of code. Weeks later, hundreds of researchers were debating how discoveries like this should be released. The argument is about much more than AI getting the answer right.",
     "sections": [

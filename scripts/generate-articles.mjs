@@ -95,8 +95,17 @@ const card = (a, { lead = false, level = 2 } = {}) => `<article class="article-c
 </article>`;
 // The next two in the list, going back to the start after the last one.
 const readNext = (a) => {
-  const at = articles.indexOf(a);
-  return [1, 2].map((step) => articles[(at + step) % articles.length]).filter((other, i, all) => other !== a && all.indexOf(other) === i);
+  if (a.relatedSlugs) {
+    if (new Set(a.relatedSlugs).size !== a.relatedSlugs.length) throw Error("Duplicate related article");
+    return a.relatedSlugs.map(slug => {
+      const related = articles.find(other => other.slug === slug);
+      if (!related || related === a) throw Error("Invalid related article: " + slug);
+      return related;
+    });
+  }
+  const group = articles.filter(other => !other.relatedSlugs);
+  const at = group.indexOf(a);
+  return [1, 2].map((step) => group[(at + step) % group.length]).filter((other, i, all) => other !== a && all.indexOf(other) === i);
 };
 for (const a of articles) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)) throw Error("Invalid article slug");
@@ -124,7 +133,8 @@ for (const a of articles) {
     <p class="intro">${escape(a.intro)}</p>
     ${a.sections.map((s,i) => `<section aria-labelledby="section-${i+1}"><h2 id="section-${i+1}">${escape(s.heading)}</h2>
       ${s.paragraphs.map((p) => `<p>${escape(p)}</p>`).join("\n      ")}
-      <figure><img src="${imgPath(a,s.image)}" alt="${escape(s.alt)}" width="1400" height="650" loading="lazy" decoding="async"></figure>
+      ${s.code ? `<figure class="code-example"><pre><code>${escape(s.code)}</code></pre>${s.codeCaption ? `<figcaption>${escape(s.codeCaption)}</figcaption>` : ""}</figure>` : ""}
+      ${s.image ? `<figure><img src="${imgPath(a,s.image)}" alt="${escape(s.alt)}" width="1400" height="650" loading="lazy" decoding="async"></figure>` : ""}
     </section>`).join("\n    ")}
     <section class="sources" aria-labelledby="sources-title"><h2 id="sources-title">Sources</h2><ol>${a.sources.map(([label,url]) => {
       if (new URL(url).protocol !== "https:") throw Error("Expected HTTPS source");
@@ -149,6 +159,6 @@ writeFileSync(join(root,"public","articles","index.html"),shell({
   title: "Articles | Arya Singh", description: "Articles by Arya Singh on AI security, mathematics, cryptography, and software engineering.",
   canonical: site + indexUrl, image: site + "/og-image.png", imageAlt: "Arya Singh portfolio",
   schema: {"@context": "https://schema.org", "@type": "CollectionPage", "@id": site + indexUrl, url: site + indexUrl, name: "Articles by Arya Singh", isPartOf: {"@id": websiteId}, author: {"@type": "Person", "@id": authorId, name: "Arya Singh", url: site + "/"}, mainEntity: {"@type": "ItemList", itemListElement: articles.map((a, i) => ({"@type": "ListItem", position: i + 1, url: site + slugPath(a), name: a.title}))}},
-  body: `<h1 class="page-title">Articles</h1><p class="page-intro">I write about AI security, cryptography and mathematics, and what they change for engineers.</p><div class="articles">${articles.map((a, i) => card(a, { lead: i === 0 })).join("\n")}</div>`,
+  body: `<h1 class="page-title">Articles</h1><p class="page-intro">I write about protocol engineering, AI security, cryptography and mathematics.</p><div class="articles">${articles.map((a, i) => card(a, { lead: i === 0 })).join("\n")}</div>`,
 }));
 writeFileSync(join(root,"public","sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/",indexUrl,...articles.map(slugPath)].map(p=>`  <url><loc>${site+p}</loc></url>`).join("\n")}\n</urlset>\n`);
